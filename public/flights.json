@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-06-26T22:08:44.386Z",
+  "generatedAt": "2026-06-26T22:10:28.448Z",
   "stats": {
-    "flights": 58,
-    "miles": 105000,
-    "airports": 23,
-    "countries": 7
+    "flights": 60,
+    "miles": 106568,
+    "airports": 25,
+    "countries": 8
   },
   "years": [
     "2024",
@@ -33,20 +33,20 @@
       "count": 4
     },
     {
+      "name": "Swiss",
+      "count": 2
+    },
+    {
+      "name": "Lufthansa",
+      "count": 2
+    },
+    {
       "name": "Sky Airline",
       "count": 2
     },
     {
       "name": "Aer Lingus",
       "count": 2
-    },
-    {
-      "name": "Swiss",
-      "count": 1
-    },
-    {
-      "name": "Lufthansa",
-      "count": 1
     },
     {
       "name": "Alaska",
@@ -133,6 +133,22 @@
       "lat": 52.3105,
       "lng": 4.7683,
       "visits": 4
+    },
+    {
+      "code": "ZRH",
+      "name": "Zurich",
+      "country": "CH",
+      "lat": 47.4647,
+      "lng": 8.5492,
+      "visits": 2
+    },
+    {
+      "code": "MUC",
+      "name": "Munich",
+      "country": "DE",
+      "lat": 48.3538,
+      "lng": 11.7861,
+      "visits": 2
     },
     {
       "code": "SFO",
@@ -260,17 +276,33 @@
       "date": "2024-03-08",
       "year": "2024",
       "from": "BOS",
+      "to": "ZRH",
+      "airline": "Swiss",
+      "miles": 3735
+    },
+    {
+      "date": "2024-03-08",
+      "year": "2024",
+      "from": "ZRH",
       "to": "VLC",
       "airline": "Swiss",
-      "miles": 3700
+      "miles": 712
     },
     {
       "date": "2024-03-17",
       "year": "2024",
       "from": "BCN",
+      "to": "MUC",
+      "airline": "Lufthansa",
+      "miles": 680
+    },
+    {
+      "date": "2024-03-17",
+      "year": "2024",
+      "from": "MUC",
       "to": "BOS",
       "airline": "Lufthansa",
-      "miles": 3700
+      "miles": 3841
     },
     {
       "date": "2024-03-27",
