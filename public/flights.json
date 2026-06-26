@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-06-26T22:05:38.044Z",
+  "generatedAt": "2026-06-26T22:08:44.386Z",
   "stats": {
-    "flights": 57,
-    "miles": 102418,
+    "flights": 58,
+    "miles": 105000,
     "airports": 23,
     "countries": 7
   },
@@ -14,11 +14,11 @@
   "airlines": [
     {
       "name": "JetBlue",
-      "count": 14
+      "count": 19
     },
     {
       "name": "Delta",
-      "count": 12
+      "count": 13
     },
     {
       "name": "United",
@@ -27,10 +27,6 @@
     {
       "name": "American",
       "count": 7
-    },
-    {
-      "name": "Unknown",
-      "count": 5
     },
     {
       "name": "Southwest",
@@ -64,7 +60,7 @@
       "country": "US",
       "lat": 42.3656,
       "lng": -71.0096,
-      "visits": 44
+      "visits": 45
     },
     {
       "code": "DEN",
@@ -96,7 +92,7 @@
       "country": "US",
       "lat": 32.7338,
       "lng": -117.1933,
-      "visits": 5
+      "visits": 6
     },
     {
       "code": "RSW",
@@ -441,7 +437,7 @@
       "year": "2025",
       "from": "BOS",
       "to": "DEN",
-      "airline": "Unknown",
+      "airline": "JetBlue",
       "miles": 1750
     },
     {
@@ -449,7 +445,7 @@
       "year": "2025",
       "from": "DEN",
       "to": "BOS",
-      "airline": "Unknown",
+      "airline": "JetBlue",
       "miles": 1750
     },
     {
@@ -469,6 +465,14 @@
       "miles": 2629
     },
     {
+      "date": "2025-04-25",
+      "year": "2025",
+      "from": "BOS",
+      "to": "SAN",
+      "airline": "Delta",
+      "miles": 2582
+    },
+    {
       "date": "2025-04-27",
       "year": "2025",
       "from": "SAN",
@@ -481,7 +485,7 @@
       "year": "2025",
       "from": "BOS",
       "to": "BZN",
-      "airline": "Unknown",
+      "airline": "JetBlue",
       "miles": 1986
     },
     {
@@ -489,7 +493,7 @@
       "year": "2025",
       "from": "BZN",
       "to": "DEN",
-      "airline": "Unknown",
+      "airline": "JetBlue",
       "miles": 524
     },
     {
@@ -497,7 +501,7 @@
       "year": "2025",
       "from": "DEN",
       "to": "BOS",
-      "airline": "Unknown",
+      "airline": "JetBlue",
       "miles": 1750
     },
     {
