@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-06-26T16:51:20.461Z",
+  "generatedAt": "2026-06-26T20:14:28.951Z",
   "stats": {
     "flights": 49,
     "miles": 86896,
@@ -14,7 +14,7 @@
   "airlines": [
     {
       "name": "Unknown",
-      "count": 29
+      "count": 27
     },
     {
       "name": "Delta",
@@ -22,7 +22,7 @@
     },
     {
       "name": "American",
-      "count": 3
+      "count": 5
     },
     {
       "name": "United",
@@ -229,7 +229,7 @@
       "year": "2024",
       "from": "BOS",
       "to": "SMF",
-      "airline": "Unknown",
+      "airline": "American",
       "miles": 2700
     },
     {
@@ -237,7 +237,7 @@
       "year": "2024",
       "from": "SMF",
       "to": "BOS",
-      "airline": "Unknown",
+      "airline": "American",
       "miles": 2700
     },
     {
