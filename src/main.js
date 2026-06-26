@@ -52,6 +52,9 @@ let globe = null;
 let phi = 0;
 let theta = 0.25;
 const THETA_MAX = 1.4; // clamp vertical pan so the poles don't flip
+let scale = 1;
+const SCALE_MIN = 0.9;
+const SCALE_MAX = 4;
 let width = 0;
 let pointer = null; // {x, y} while dragging, else null
 
@@ -84,7 +87,8 @@ function buildScene(flights) {
   }
   const markers = Object.entries(counts).map(([code, n]) => {
     const a = airportByCode[code];
-    return { location: [a.lat, a.lng], size: 0.028 + (Math.min(n, 16) / 16) * 0.055 };
+    // sqrt scale so busy hubs don't balloon; small overall so dots stay subtle
+    return { location: [a.lat, a.lng], size: 0.016 + Math.sqrt(Math.min(n, 24) / 24) * 0.026 };
   });
   const arcs = flights.map((f) => {
     const a = airportByCode[f.from];
@@ -110,6 +114,7 @@ function mountGlobe(markers, arcs) {
     height: size,
     phi,
     theta,
+    scale,
     dark: 1,
     diffuse: 1.1,
     mapSamples: 16000,
@@ -130,7 +135,7 @@ function startLoop() {
   const frame = () => {
     if (pointer === null) phi += 0.0032; // auto-rotate when idle
     const size = Math.max(1, width) * 2;
-    if (globe) globe.update({ phi, theta, width: size, height: size });
+    if (globe) globe.update({ phi, theta, scale, width: size, height: size });
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
@@ -159,6 +164,15 @@ function setupInteraction() {
     theta = Math.max(-THETA_MAX, Math.min(THETA_MAX, theta + (e.clientY - pointer.y) / 220)); // pan Y
     pointer = { x: e.clientX, y: e.clientY };
   });
+  // Scroll / pinch to zoom (multiplicative so it feels even at every level).
+  canvas.addEventListener(
+    'wheel',
+    (e) => {
+      e.preventDefault();
+      scale = Math.max(SCALE_MIN, Math.min(SCALE_MAX, scale * Math.exp(-e.deltaY * 0.0015)));
+    },
+    { passive: false }
+  );
 }
 
 // ─── Stats ───────────────────────────────────────────────────────────────────
