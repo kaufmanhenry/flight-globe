@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-06-26T21:13:58.269Z",
+  "generatedAt": "2026-06-26T21:16:15.456Z",
   "stats": {
     "flights": 49,
     "miles": 86818,
@@ -14,22 +14,22 @@
   "airlines": [
     {
       "name": "Unknown",
-      "count": 15
+      "count": 12
+    },
+    {
+      "name": "Delta",
+      "count": 9
     },
     {
       "name": "United",
       "count": 8
     },
     {
-      "name": "Delta",
-      "count": 8
+      "name": "JetBlue",
+      "count": 6
     },
     {
       "name": "American",
-      "count": 5
-    },
-    {
-      "name": "JetBlue",
       "count": 5
     },
     {
@@ -50,6 +50,10 @@
     },
     {
       "name": "Lufthansa",
+      "count": 1
+    },
+    {
+      "name": "Alaska",
       "count": 1
     }
   ],
@@ -517,7 +521,7 @@
       "year": "2026",
       "from": "BOS",
       "to": "SMF",
-      "airline": "Unknown",
+      "airline": "Delta",
       "miles": 2680
     },
     {
@@ -525,7 +529,7 @@
       "year": "2026",
       "from": "SMF",
       "to": "SAN",
-      "airline": "Unknown",
+      "airline": "Alaska",
       "miles": 480
     },
     {
@@ -533,7 +537,7 @@
       "year": "2026",
       "from": "SAN",
       "to": "BOS",
-      "airline": "Unknown",
+      "airline": "JetBlue",
       "miles": 2590
     },
     {
