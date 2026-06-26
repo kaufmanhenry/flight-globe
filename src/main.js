@@ -50,9 +50,10 @@ const state = { year: 'all', airlines: new Set() };
 // Globe / animation
 let globe = null;
 let phi = 0;
-const theta = 0.25;
+let theta = 0.25;
+const THETA_MAX = 1.4; // clamp vertical pan so the poles don't flip
 let width = 0;
-let pointerInteracting = null;
+let pointer = null; // {x, y} while dragging, else null
 
 // ─── Init ────────────────────────────────────────────────────────────────────
 async function init() {
@@ -127,7 +128,7 @@ function mountGlobe(markers, arcs) {
 
 function startLoop() {
   const frame = () => {
-    if (pointerInteracting === null) phi += 0.0032; // auto-rotate when idle
+    if (pointer === null) phi += 0.0032; // auto-rotate when idle
     const size = Math.max(1, width) * 2;
     if (globe) globe.update({ phi, theta, width: size, height: size });
     requestAnimationFrame(frame);
@@ -145,18 +146,18 @@ function onResize() {
 
 function setupInteraction() {
   canvas.addEventListener('pointerdown', (e) => {
-    pointerInteracting = e.clientX;
+    pointer = { x: e.clientX, y: e.clientY };
     canvas.style.cursor = 'grabbing';
   });
   window.addEventListener('pointerup', () => {
-    pointerInteracting = null;
+    pointer = null;
     canvas.style.cursor = 'grab';
   });
   window.addEventListener('pointermove', (e) => {
-    if (pointerInteracting !== null) {
-      phi += (e.clientX - pointerInteracting) / 220;
-      pointerInteracting = e.clientX;
-    }
+    if (!pointer) return;
+    phi += (e.clientX - pointer.x) / 220; // pan X
+    theta = Math.max(-THETA_MAX, Math.min(THETA_MAX, theta + (e.clientY - pointer.y) / 220)); // pan Y
+    pointer = { x: e.clientX, y: e.clientY };
   });
 }
 

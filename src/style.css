@@ -47,16 +47,15 @@ html, body {
 #globe-wrap {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 #globe {
   width: min(86vh, 86vw, 760px);
   height: min(86vh, 86vw, 760px);
-  max-width: 100%;
   aspect-ratio: 1;
   cursor: grab;
-  contain: layout paint size;
   touch-action: none;
 }
 
