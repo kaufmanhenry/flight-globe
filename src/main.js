@@ -2,14 +2,23 @@ import createGlobe from 'cobe';
 
 // ─── Airline colors (RGB 0–1) ────────────────────────────────────────────────
 const AIRLINE_COLORS = {
-  'Delta':       [0.93, 0.20, 0.28],
-  'American':    [0.13, 0.45, 0.82],
-  'United':      [0.30, 0.40, 0.85],
-  'Southwest':   [0.96, 0.62, 0.10],
-  'JetBlue':     [0.20, 0.55, 0.95],
-  'Aer Lingus':  [0.16, 0.66, 0.42],
-  'Sky Airline': [0.66, 0.30, 0.82],
+  'Delta':       [0.80, 0.08, 0.18], // Delta red
+  'United':      [0.08, 0.18, 0.52], // United navy
+  'American':    [0.10, 0.55, 0.85], // AA blue
+  'Southwest':   [0.26, 0.30, 0.70], // Southwest bold blue
+  'JetBlue':     [0.10, 0.42, 0.86], // JetBlue royal
+  'Alaska':      [0.00, 0.48, 0.52], // Alaska teal/green
+  'Aer Lingus':  [0.13, 0.55, 0.30], // shamrock green
+  'Swiss':       [0.88, 0.05, 0.10], // Swiss red
+  'Lufthansa':   [0.98, 0.72, 0.00], // Lufthansa yellow
+  'Sky Airline': [0.50, 0.22, 0.68], // Sky purple
   'Unknown':     [0.55, 0.58, 0.64],
+};
+
+// Airline → IATA code for bundled logos in public/logos/<code>.png
+const AIRLINE_IATA = {
+  'Delta': 'DL', 'United': 'UA', 'American': 'AA', 'Southwest': 'WN', 'JetBlue': 'B6',
+  'Alaska': 'AS', 'Aer Lingus': 'EI', 'Swiss': 'LX', 'Lufthansa': 'LH', 'Sky Airline': 'H2',
 };
 
 function airlineColor(name) {
@@ -118,6 +127,9 @@ async function init() {
   };
   rebuild();
   startLoop();
+  // On phones the square canvas is width-bound, leaving the globe small — start
+  // zoomed in. Users can still pinch from there.
+  if (window.matchMedia('(max-width: 640px)').matches) setZoom(1.45);
 }
 
 // ─── Filtering + scene ───────────────────────────────────────────────────────
@@ -470,9 +482,12 @@ function renderControls() {
     const row = document.createElement('div');
     row.className = 'airline';
     const css = rgbCss(airlineColor(a.name));
+    const iata = AIRLINE_IATA[a.name];
+    const icon = iata
+      ? `<span class="logo-chip" style="border-color:${css}"><img src="logos/${iata}.png" alt="" loading="lazy"></span>`
+      : `<span class="dot" style="background:${css};color:${css}"></span>`;
     row.innerHTML =
-      `<span class="dot" style="background:${css};color:${css}"></span>` +
-      `<span class="name">${a.name}</span><span class="count">${a.count}</span>`;
+      icon + `<span class="name">${a.name}</span><span class="count">${a.count}</span>`;
     row.onclick = () => {
       if (state.airlines.has(a.name)) state.airlines.delete(a.name);
       else state.airlines.add(a.name);
