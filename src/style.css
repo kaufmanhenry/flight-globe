@@ -47,14 +47,16 @@ html, body {
 #globe-wrap {
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
+/* Absolute + transform centering — immune to Safari's flexbox sizing of a
+   <canvas> with a large intrinsic backing-buffer (which left-shifted it). */
 #globe {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
   width: min(86vh, 86vw, 760px);
   height: min(86vh, 86vw, 760px);
-  aspect-ratio: 1;
   cursor: grab;
   touch-action: none;
 }
