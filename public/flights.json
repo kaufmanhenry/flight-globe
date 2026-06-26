@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-06-26T21:20:20.374Z",
+  "generatedAt": "2026-06-26T22:05:38.044Z",
   "stats": {
-    "flights": 49,
-    "miles": 86818,
+    "flights": 57,
+    "miles": 102418,
     "airports": 23,
     "countries": 7
   },
@@ -26,11 +26,15 @@
     },
     {
       "name": "American",
+      "count": 7
+    },
+    {
+      "name": "Unknown",
       "count": 5
     },
     {
       "name": "Southwest",
-      "count": 3
+      "count": 4
     },
     {
       "name": "Sky Airline",
@@ -60,7 +64,7 @@
       "country": "US",
       "lat": 42.3656,
       "lng": -71.0096,
-      "visits": 37
+      "visits": 44
     },
     {
       "code": "DEN",
@@ -68,7 +72,15 @@
       "country": "US",
       "lat": 39.8561,
       "lng": -104.6737,
-      "visits": 9
+      "visits": 13
+    },
+    {
+      "code": "SMF",
+      "name": "Sacramento",
+      "country": "US",
+      "lat": 38.6951,
+      "lng": -121.5908,
+      "visits": 6
     },
     {
       "code": "CLE",
@@ -79,12 +91,12 @@
       "visits": 6
     },
     {
-      "code": "SMF",
-      "name": "Sacramento",
+      "code": "SAN",
+      "name": "San Diego",
       "country": "US",
-      "lat": 38.6951,
-      "lng": -121.5908,
-      "visits": 4
+      "lat": 32.7338,
+      "lng": -117.1933,
+      "visits": 5
     },
     {
       "code": "RSW",
@@ -92,6 +104,14 @@
       "country": "US",
       "lat": 26.5362,
       "lng": -81.7552,
+      "visits": 4
+    },
+    {
+      "code": "BZN",
+      "name": "Bozeman",
+      "country": "US",
+      "lat": 45.7775,
+      "lng": -111.153,
       "visits": 4
     },
     {
@@ -111,14 +131,6 @@
       "visits": 4
     },
     {
-      "code": "SAN",
-      "name": "San Diego",
-      "country": "US",
-      "lat": 32.7338,
-      "lng": -117.1933,
-      "visits": 4
-    },
-    {
       "code": "AMS",
       "name": "Amsterdam",
       "country": "NL",
@@ -132,14 +144,6 @@
       "country": "US",
       "lat": 37.6213,
       "lng": -122.379,
-      "visits": 2
-    },
-    {
-      "code": "BZN",
-      "name": "Bozeman",
-      "country": "US",
-      "lat": 45.7775,
-      "lng": -111.153,
       "visits": 2
     },
     {
@@ -431,6 +435,70 @@
       "to": "JFK",
       "airline": "Delta",
       "miles": 1620
+    },
+    {
+      "date": "2025-01-10",
+      "year": "2025",
+      "from": "BOS",
+      "to": "DEN",
+      "airline": "Unknown",
+      "miles": 1750
+    },
+    {
+      "date": "2025-01-19",
+      "year": "2025",
+      "from": "DEN",
+      "to": "BOS",
+      "airline": "Unknown",
+      "miles": 1750
+    },
+    {
+      "date": "2025-03-05",
+      "year": "2025",
+      "from": "BOS",
+      "to": "SMF",
+      "airline": "American",
+      "miles": 2629
+    },
+    {
+      "date": "2025-03-09",
+      "year": "2025",
+      "from": "SMF",
+      "to": "BOS",
+      "airline": "American",
+      "miles": 2629
+    },
+    {
+      "date": "2025-04-27",
+      "year": "2025",
+      "from": "SAN",
+      "to": "BOS",
+      "airline": "Southwest",
+      "miles": 2582
+    },
+    {
+      "date": "2025-07-24",
+      "year": "2025",
+      "from": "BOS",
+      "to": "BZN",
+      "airline": "Unknown",
+      "miles": 1986
+    },
+    {
+      "date": "2025-07-28",
+      "year": "2025",
+      "from": "BZN",
+      "to": "DEN",
+      "airline": "Unknown",
+      "miles": 524
+    },
+    {
+      "date": "2025-07-30",
+      "year": "2025",
+      "from": "DEN",
+      "to": "BOS",
+      "airline": "Unknown",
+      "miles": 1750
     },
     {
       "date": "2025-10-10",
