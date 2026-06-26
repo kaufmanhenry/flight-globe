@@ -132,6 +132,47 @@ html, body {
   font-size: 12px;
 }
 
+/* Airport info popup — follows the clicked dot */
+#airport-info {
+  position: fixed;
+  z-index: 3;
+  transform: translate(-50%, calc(-100% - 14px));
+  background: rgba(12, 16, 26, 0.82);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 12px;
+  backdrop-filter: blur(14px);
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  transition: opacity 0.15s;
+}
+#airport-info::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 9px;
+  height: 9px;
+  background: inherit;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  transform: translateX(-50%) rotate(45deg);
+}
+.ai-name { font-size: 14px; font-weight: 600; }
+.ai-code {
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 12px;
+  margin-left: 4px;
+}
+.ai-sub {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
 @media (max-width: 640px) {
   #controls { right: 12px; top: auto; bottom: 12px; width: 168px; }
   #hud { top: 16px; left: 16px; }

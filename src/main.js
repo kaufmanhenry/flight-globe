@@ -56,6 +56,31 @@ let zoom = 1; // CSS-transform zoom on the canvas (not cobe scale)
 const ZOOM_MIN = 0.8;
 const ZOOM_MAX = 3;
 let pointer = null; // {x, y} while dragging, else null
+let dragDist = 0; // px moved during a drag, to tell clicks from drags
+
+// Selection / hit-testing
+const tooltip = document.getElementById('airport-info');
+let sceneCodes = []; // airport codes present in the current filter
+let selected = null; // { code, lat, lng, name, flights, dests }
+
+// Replicate cobe v2's marker projection (lat/lng → normalized canvas x,y +
+// front-facing). Mirrors its U()/O(): sphere radius 0.8, scale 1 (we zoom via
+// CSS, not cobe), offset 0, square canvas (aspect 1). Uses the live phi/theta.
+const DEG = Math.PI / 180;
+function project(lat, lng) {
+  const latR = lat * DEG;
+  const lngR = lng * DEG - Math.PI;
+  const cl = Math.cos(latR);
+  const x = -cl * Math.cos(lngR) * 0.8;
+  const y = Math.sin(latR) * 0.8;
+  const z = cl * Math.sin(lngR) * 0.8;
+  const ct = Math.cos(theta), st = Math.sin(theta);
+  const cp = Math.cos(phi), sp = Math.sin(phi);
+  const c = cp * x + sp * z;
+  const s = sp * st * x + ct * y - cp * st * z;
+  const front = -sp * ct * x + st * y + cp * ct * z >= 0;
+  return { nx: (c + 1) / 2, ny: (1 - s) / 2, front };
+}
 
 // ─── Init ────────────────────────────────────────────────────────────────────
 async function init() {
@@ -98,8 +123,60 @@ function buildScene(flights) {
 function rebuild() {
   const flights = filteredFlights();
   const { markers, arcs } = buildScene(flights);
+  sceneCodes = [...new Set(flights.flatMap((f) => [f.from, f.to]))];
   mountGlobe(markers, arcs);
   updateStats(flights, markers.length);
+  if (selected && !sceneCodes.includes(selected.code)) clearSelection();
+}
+
+// ─── Airport selection ───────────────────────────────────────────────────────
+function airportAt(clientX, clientY) {
+  const rect = canvas.getBoundingClientRect(); // includes the CSS zoom transform
+  const hitR = 14 * zoom + 9;
+  let best = null;
+  let bestD = hitR;
+  for (const code of sceneCodes) {
+    const a = airportByCode[code];
+    const p = project(a.lat, a.lng);
+    if (!p.front) continue;
+    const d = Math.hypot(clientX - (rect.left + p.nx * rect.width), clientY - (rect.top + p.ny * rect.height));
+    if (d < bestD) { bestD = d; best = a; }
+  }
+  return best;
+}
+
+function selectAirport(a) {
+  const flights = filteredFlights().filter((f) => f.from === a.code || f.to === a.code);
+  const destCounts = {};
+  for (const f of flights) {
+    const other = f.from === a.code ? f.to : f.from;
+    destCounts[other] = (destCounts[other] || 0) + 1;
+  }
+  const dests = Object.entries(destCounts).sort((x, y) => y[1] - x[1]).map(([c]) => c);
+  selected = { code: a.code, lat: a.lat, lng: a.lng };
+  const more = dests.length > 6 ? ` +${dests.length - 6}` : '';
+  tooltip.innerHTML =
+    `<div class="ai-name">${a.name}<span class="ai-code">${a.code}</span></div>` +
+    `<div class="ai-sub">${flights.length} flight${flights.length !== 1 ? 's' : ''}` +
+    (dests.length ? ` · ${dests.slice(0, 6).join(' ')}${more}` : '') +
+    `</div>`;
+  tooltip.hidden = false;
+  tooltip.style.opacity = '1';
+  positionTooltip();
+}
+
+function clearSelection() {
+  selected = null;
+  tooltip.hidden = true;
+}
+
+function positionTooltip() {
+  const p = project(selected.lat, selected.lng);
+  if (!p.front) { tooltip.style.opacity = '0'; return; } // behind the globe
+  const rect = canvas.getBoundingClientRect();
+  tooltip.style.left = `${rect.left + p.nx * rect.width}px`;
+  tooltip.style.top = `${rect.top + p.ny * rect.height}px`;
+  tooltip.style.opacity = '1';
 }
 
 function mountGlobe(markers, arcs) {
@@ -133,6 +210,7 @@ function startLoop() {
   const frame = () => {
     if (pointer === null) phi += 0.0032; // auto-rotate when idle
     if (globe) globe.update({ phi, theta, width: canvas.offsetWidth, height: canvas.offsetHeight });
+    if (selected) positionTooltip(); // keep the label glued to the dot as it spins
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
@@ -141,17 +219,30 @@ function startLoop() {
 function setupInteraction() {
   canvas.addEventListener('pointerdown', (e) => {
     pointer = { x: e.clientX, y: e.clientY };
+    dragDist = 0;
     canvas.style.cursor = 'grabbing';
   });
   window.addEventListener('pointerup', () => {
+    if (pointer) canvas.style.cursor = 'grab';
     pointer = null;
-    canvas.style.cursor = 'grab';
   });
   window.addEventListener('pointermove', (e) => {
-    if (!pointer) return;
-    phi += (e.clientX - pointer.x) / 220; // pan X
-    theta = Math.max(-THETA_MAX, Math.min(THETA_MAX, theta + (e.clientY - pointer.y) / 220)); // pan Y
-    pointer = { x: e.clientX, y: e.clientY };
+    if (pointer) {
+      const dx = e.clientX - pointer.x;
+      const dy = e.clientY - pointer.y;
+      dragDist += Math.abs(dx) + Math.abs(dy);
+      phi += dx / 220; // pan X
+      theta = Math.max(-THETA_MAX, Math.min(THETA_MAX, theta + dy / 220)); // pan Y
+      pointer = { x: e.clientX, y: e.clientY };
+    } else {
+      canvas.style.cursor = airportAt(e.clientX, e.clientY) ? 'pointer' : 'grab'; // hover affordance
+    }
+  });
+  canvas.addEventListener('click', (e) => {
+    if (dragDist > 6) return; // a drag, not a click
+    const a = airportAt(e.clientX, e.clientY);
+    if (a) selectAirport(a);
+    else clearSelection();
   });
   // Scroll / pinch to zoom (multiplicative so it feels even at every level).
   canvas.addEventListener(
