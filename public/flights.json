@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-06-26T21:16:15.456Z",
+  "generatedAt": "2026-06-26T21:20:20.374Z",
   "stats": {
     "flights": 49,
     "miles": 86818,
@@ -13,20 +13,16 @@
   ],
   "airlines": [
     {
-      "name": "Unknown",
-      "count": 12
+      "name": "JetBlue",
+      "count": 14
     },
     {
       "name": "Delta",
-      "count": 9
+      "count": 12
     },
     {
       "name": "United",
       "count": 8
-    },
-    {
-      "name": "JetBlue",
-      "count": 6
     },
     {
       "name": "American",
@@ -34,7 +30,7 @@
     },
     {
       "name": "Southwest",
-      "count": 2
+      "count": 3
     },
     {
       "name": "Sky Airline",
@@ -281,7 +277,7 @@
       "year": "2024",
       "from": "BOS",
       "to": "RSW",
-      "airline": "Unknown",
+      "airline": "JetBlue",
       "miles": 1300
     },
     {
@@ -297,7 +293,7 @@
       "year": "2024",
       "from": "BOS",
       "to": "CLE",
-      "airline": "Unknown",
+      "airline": "JetBlue",
       "miles": 550
     },
     {
@@ -305,7 +301,7 @@
       "year": "2024",
       "from": "CLE",
       "to": "BOS",
-      "airline": "Unknown",
+      "airline": "JetBlue",
       "miles": 550
     },
     {
@@ -313,7 +309,7 @@
       "year": "2024",
       "from": "BOS",
       "to": "DEN",
-      "airline": "Unknown",
+      "airline": "JetBlue",
       "miles": 1750
     },
     {
@@ -321,7 +317,7 @@
       "year": "2024",
       "from": "DEN",
       "to": "BOS",
-      "airline": "Unknown",
+      "airline": "JetBlue",
       "miles": 1750
     },
     {
@@ -329,7 +325,7 @@
       "year": "2024",
       "from": "BOS",
       "to": "SFO",
-      "airline": "Unknown",
+      "airline": "Delta",
       "miles": 2700
     },
     {
@@ -337,7 +333,7 @@
       "year": "2024",
       "from": "SFO",
       "to": "BOS",
-      "airline": "Unknown",
+      "airline": "Delta",
       "miles": 2700
     },
     {
@@ -409,7 +405,7 @@
       "year": "2024",
       "from": "DEN",
       "to": "BOS",
-      "airline": "Unknown",
+      "airline": "JetBlue",
       "miles": 1750
     },
     {
@@ -417,7 +413,7 @@
       "year": "2024",
       "from": "BOS",
       "to": "HOU",
-      "airline": "Unknown",
+      "airline": "Southwest",
       "miles": 1600
     },
     {
@@ -433,7 +429,7 @@
       "year": "2024",
       "from": "DEN",
       "to": "JFK",
-      "airline": "Unknown",
+      "airline": "Delta",
       "miles": 1620
     },
     {
@@ -545,7 +541,7 @@
       "year": "2026",
       "from": "BOS",
       "to": "DEN",
-      "airline": "Unknown",
+      "airline": "JetBlue",
       "miles": 1754
     },
     {
@@ -553,7 +549,7 @@
       "year": "2026",
       "from": "DEN",
       "to": "BOS",
-      "airline": "Unknown",
+      "airline": "JetBlue",
       "miles": 1754
     },
     {
