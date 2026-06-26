@@ -52,10 +52,9 @@ let globe = null;
 let phi = 0;
 let theta = 0.25;
 const THETA_MAX = 1.4; // clamp vertical pan so the poles don't flip
-let scale = 1;
-const SCALE_MIN = 0.9;
+let scale = 0.75; // base zoom; globe ≈ 0.75 × viewport height on a full-bleed canvas
+const SCALE_MIN = 0.4;
 const SCALE_MAX = 4;
-let width = 0;
 let pointer = null; // {x, y} while dragging, else null
 
 // ─── Init ────────────────────────────────────────────────────────────────────
@@ -107,11 +106,10 @@ function rebuild() {
 
 function mountGlobe(markers, arcs) {
   if (globe) globe.destroy();
-  const size = Math.max(1, width) * 2;
   globe = createGlobe(canvas, {
     devicePixelRatio: 2,
-    width: size,
-    height: size,
+    width: canvas.width,
+    height: canvas.height,
     phi,
     theta,
     scale,
@@ -134,19 +132,18 @@ function mountGlobe(markers, arcs) {
 function startLoop() {
   const frame = () => {
     if (pointer === null) phi += 0.0032; // auto-rotate when idle
-    const size = Math.max(1, width) * 2;
-    if (globe) globe.update({ phi, theta, scale, width: size, height: size });
+    if (globe) globe.update({ phi, theta, scale, width: canvas.width, height: canvas.height });
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
 }
 
 function onResize() {
-  width = canvas.offsetWidth;
-  // cobe v2 does not manage the canvas backing store — size it ourselves (dpr 2).
-  const px = Math.max(1, Math.round(width * 2));
-  canvas.width = px;
-  canvas.height = px;
+  // Full-bleed: size the backing store to the viewport (dpr 2). cobe v2 does
+  // not manage the canvas backing store, so we set it; non-square is fine
+  // (cobe aspect-corrects so the globe stays round and centered).
+  canvas.width = Math.max(1, Math.round(canvas.offsetWidth * 2));
+  canvas.height = Math.max(1, Math.round(canvas.offsetHeight * 2));
 }
 
 function setupInteraction() {
