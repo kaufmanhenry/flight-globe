@@ -41,6 +41,9 @@ const canvas = document.getElementById('globe');
 const statsEl = document.getElementById('stats');
 const yearsEl = document.getElementById('years');
 const airlinesEl = document.getElementById('airlines');
+const insightsBtn = document.getElementById('insights-toggle');
+const insightsEl = document.getElementById('insights');
+let insightsOpen = false;
 
 // ─── State ───────────────────────────────────────────────────────────────────
 let DATA = null;
@@ -90,6 +93,7 @@ async function init() {
 
   renderControls();
   setupInteraction();
+  insightsBtn.onclick = toggleInsights;
   rebuild();
   startLoop();
 }
@@ -127,6 +131,68 @@ function rebuild() {
   mountGlobe(markers, arcs);
   updateStats(flights, markers.length);
   if (selected && !sceneCodes.includes(selected.code)) clearSelection();
+  if (insightsOpen) renderInsights();
+}
+
+// ─── Insights panel ──────────────────────────────────────────────────────────
+function toggleInsights() {
+  insightsOpen = !insightsOpen;
+  insightsBtn.classList.toggle('on', insightsOpen);
+  insightsBtn.textContent = insightsOpen ? 'Insights ▴' : 'Insights ▾';
+  insightsEl.hidden = !insightsOpen;
+  if (insightsOpen) renderInsights();
+}
+
+function renderInsights() {
+  const flights = filteredFlights();
+  const totalMiles = flights.reduce((s, f) => s + f.miles, 0);
+
+  const byYear = {};
+  for (const f of flights) {
+    (byYear[f.year] || (byYear[f.year] = { flights: 0 }));
+    byYear[f.year].flights++;
+  }
+  const years = Object.keys(byYear).sort();
+  const maxYear = Math.max(1, ...years.map((y) => byYear[y].flights));
+
+  const routes = {};
+  for (const f of flights) {
+    const k = [f.from, f.to].sort().join(' – ');
+    routes[k] = (routes[k] || 0) + 1;
+  }
+  const topRoutes = Object.entries(routes).sort((a, b) => b[1] - a[1]).slice(0, 6);
+
+  const ap = {};
+  for (const f of flights) { ap[f.from] = (ap[f.from] || 0) + 1; ap[f.to] = (ap[f.to] || 0) + 1; }
+  const topAirports = Object.entries(ap).sort((a, b) => b[1] - a[1]).slice(0, 6);
+
+  const longest = flights.reduce((m, f) => (f.miles > (m ? m.miles : 0) ? f : m), null);
+
+  const bars = years
+    .map(
+      (y) =>
+        `<div class="ins-bar"><span>${y}</span><span class="track" style="width:${(byYear[y].flights / maxYear) * 100}%"></span><span class="v">${byYear[y].flights}</span></div>`
+    )
+    .join('');
+  const routeRows = topRoutes
+    .map(([k, n]) => `<div class="ins-row"><span>${k}</span><span class="v">${n}×</span></div>`)
+    .join('');
+  const apRows = topAirports
+    .map(
+      ([c, n]) =>
+        `<div class="ins-row"><span>${airportByCode[c].name} <span style="color:var(--muted)">${c}</span></span><span class="v">${n}</span></div>`
+    )
+    .join('');
+
+  insightsEl.innerHTML =
+    `<div class="ins-section"><div class="ins-big">${flights.length}<small>flights</small></div>` +
+    `<div class="ins-big">${totalMiles.toLocaleString()}<small>miles</small></div></div>` +
+    (bars ? `<div class="ins-section"><h3>By year</h3>${bars}</div>` : '') +
+    (routeRows ? `<div class="ins-section"><h3>Top routes</h3>${routeRows}</div>` : '') +
+    (apRows ? `<div class="ins-section"><h3>Most-visited airports</h3>${apRows}</div>` : '') +
+    (longest
+      ? `<div class="ins-section"><h3>Longest flight</h3><div class="ins-row"><span>${airportByCode[longest.from].name} – ${airportByCode[longest.to].name}</span><span class="v">${longest.miles.toLocaleString()} mi</span></div></div>`
+      : '');
 }
 
 // ─── Airport selection ───────────────────────────────────────────────────────

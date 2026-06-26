@@ -132,6 +132,75 @@ html, body {
   font-size: 12px;
 }
 
+#insights-toggle {
+  pointer-events: auto;
+  margin-top: 12px;
+  background: var(--chip);
+  border: 1px solid var(--line);
+  color: var(--fg);
+  border-radius: 999px;
+  padding: 5px 13px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+#insights-toggle:hover { border-color: rgba(255, 255, 255, 0.3); }
+#insights-toggle.on { background: var(--chip-on); border-color: rgba(255, 255, 255, 0.4); }
+
+#insights {
+  position: absolute;
+  top: 116px;
+  left: 32px;
+  z-index: 3;
+  width: 280px;
+  max-height: calc(100vh - 150px);
+  overflow-y: auto;
+  background: rgba(10, 14, 24, 0.7);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  backdrop-filter: blur(16px);
+}
+.ins-section { margin-bottom: 18px; }
+.ins-section:last-child { margin-bottom: 0; }
+.ins-section h3 {
+  margin: 0 0 9px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.ins-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.ins-row .v { color: var(--muted); }
+.ins-bar {
+  position: relative;
+  display: grid;
+  grid-template-columns: 42px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.ins-bar .track {
+  height: 7px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #4a76ff, #8a5cff);
+  min-width: 2px;
+}
+.ins-bar .v { color: var(--muted); text-align: right; }
+.ins-big { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+.ins-big small { font-size: 12px; color: var(--muted); font-weight: 500; margin-left: 4px; }
+
 /* Airport info popup — follows the clicked dot */
 #airport-info {
   position: fixed;
