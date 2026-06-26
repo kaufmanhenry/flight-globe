@@ -1,0 +1,620 @@
+{
+  "generatedAt": "2026-06-26T16:51:20.461Z",
+  "stats": {
+    "flights": 49,
+    "miles": 86896,
+    "airports": 22,
+    "countries": 7
+  },
+  "years": [
+    "2024",
+    "2025",
+    "2026"
+  ],
+  "airlines": [
+    {
+      "name": "Unknown",
+      "count": 29
+    },
+    {
+      "name": "Delta",
+      "count": 8
+    },
+    {
+      "name": "American",
+      "count": 3
+    },
+    {
+      "name": "United",
+      "count": 2
+    },
+    {
+      "name": "Sky Airline",
+      "count": 2
+    },
+    {
+      "name": "JetBlue",
+      "count": 2
+    },
+    {
+      "name": "Aer Lingus",
+      "count": 2
+    },
+    {
+      "name": "Southwest",
+      "count": 1
+    }
+  ],
+  "airports": [
+    {
+      "code": "BOS",
+      "name": "Boston",
+      "country": "US",
+      "lat": 42.3656,
+      "lng": -71.0096,
+      "visits": 38
+    },
+    {
+      "code": "DEN",
+      "name": "Denver",
+      "country": "US",
+      "lat": 39.8561,
+      "lng": -104.6737,
+      "visits": 9
+    },
+    {
+      "code": "CLE",
+      "name": "Cleveland",
+      "country": "US",
+      "lat": 41.4117,
+      "lng": -81.8498,
+      "visits": 6
+    },
+    {
+      "code": "SMF",
+      "name": "Sacramento",
+      "country": "US",
+      "lat": 38.6951,
+      "lng": -121.5908,
+      "visits": 4
+    },
+    {
+      "code": "RSW",
+      "name": "Fort Myers",
+      "country": "US",
+      "lat": 26.5362,
+      "lng": -81.7552,
+      "visits": 4
+    },
+    {
+      "code": "IAH",
+      "name": "Houston IAH",
+      "country": "US",
+      "lat": 29.9902,
+      "lng": -95.3368,
+      "visits": 4
+    },
+    {
+      "code": "SCL",
+      "name": "Santiago",
+      "country": "CL",
+      "lat": -33.393,
+      "lng": -70.7858,
+      "visits": 4
+    },
+    {
+      "code": "SAN",
+      "name": "San Diego",
+      "country": "US",
+      "lat": 32.7338,
+      "lng": -117.1933,
+      "visits": 4
+    },
+    {
+      "code": "AMS",
+      "name": "Amsterdam",
+      "country": "NL",
+      "lat": 52.3105,
+      "lng": 4.7683,
+      "visits": 4
+    },
+    {
+      "code": "SFO",
+      "name": "San Francisco",
+      "country": "US",
+      "lat": 37.6213,
+      "lng": -122.379,
+      "visits": 2
+    },
+    {
+      "code": "BZN",
+      "name": "Bozeman",
+      "country": "US",
+      "lat": 45.7775,
+      "lng": -111.153,
+      "visits": 2
+    },
+    {
+      "code": "ORD",
+      "name": "Chicago",
+      "country": "US",
+      "lat": 41.9742,
+      "lng": -87.9073,
+      "visits": 2
+    },
+    {
+      "code": "HOU",
+      "name": "Houston Hobby",
+      "country": "US",
+      "lat": 29.6454,
+      "lng": -95.2789,
+      "visits": 2
+    },
+    {
+      "code": "MDZ",
+      "name": "Mendoza",
+      "country": "AR",
+      "lat": -32.8317,
+      "lng": -68.7929,
+      "visits": 2
+    },
+    {
+      "code": "MIA",
+      "name": "Miami",
+      "country": "US",
+      "lat": 25.7959,
+      "lng": -80.287,
+      "visits": 2
+    },
+    {
+      "code": "ORK",
+      "name": "Cork",
+      "country": "IE",
+      "lat": 51.8413,
+      "lng": -8.4911,
+      "visits": 2
+    },
+    {
+      "code": "DUB",
+      "name": "Dublin",
+      "country": "IE",
+      "lat": 53.4264,
+      "lng": -6.2499,
+      "visits": 2
+    },
+    {
+      "code": "VLC",
+      "name": "Valencia",
+      "country": "ES",
+      "lat": 39.4893,
+      "lng": -0.4816,
+      "visits": 1
+    },
+    {
+      "code": "BCN",
+      "name": "Barcelona",
+      "country": "ES",
+      "lat": 41.2974,
+      "lng": 2.0833,
+      "visits": 1
+    },
+    {
+      "code": "JFK",
+      "name": "New York JFK",
+      "country": "US",
+      "lat": 40.6413,
+      "lng": -73.7781,
+      "visits": 1
+    },
+    {
+      "code": "PHX",
+      "name": "Phoenix",
+      "country": "US",
+      "lat": 33.4342,
+      "lng": -112.0116,
+      "visits": 1
+    },
+    {
+      "code": "BER",
+      "name": "Berlin",
+      "country": "DE",
+      "lat": 52.3667,
+      "lng": 13.5033,
+      "visits": 1
+    }
+  ],
+  "flights": [
+    {
+      "date": "2024-02-24",
+      "year": "2024",
+      "from": "BOS",
+      "to": "SMF",
+      "airline": "Unknown",
+      "miles": 2700
+    },
+    {
+      "date": "2024-02-27",
+      "year": "2024",
+      "from": "SMF",
+      "to": "BOS",
+      "airline": "Unknown",
+      "miles": 2700
+    },
+    {
+      "date": "2024-03-08",
+      "year": "2024",
+      "from": "BOS",
+      "to": "VLC",
+      "airline": "Unknown",
+      "miles": 3700
+    },
+    {
+      "date": "2024-03-17",
+      "year": "2024",
+      "from": "BCN",
+      "to": "BOS",
+      "airline": "Unknown",
+      "miles": 3700
+    },
+    {
+      "date": "2024-03-27",
+      "year": "2024",
+      "from": "BOS",
+      "to": "RSW",
+      "airline": "Unknown",
+      "miles": 1300
+    },
+    {
+      "date": "2024-03-31",
+      "year": "2024",
+      "from": "RSW",
+      "to": "BOS",
+      "airline": "Unknown",
+      "miles": 1300
+    },
+    {
+      "date": "2024-05-09",
+      "year": "2024",
+      "from": "BOS",
+      "to": "CLE",
+      "airline": "Unknown",
+      "miles": 550
+    },
+    {
+      "date": "2024-05-13",
+      "year": "2024",
+      "from": "CLE",
+      "to": "BOS",
+      "airline": "Unknown",
+      "miles": 550
+    },
+    {
+      "date": "2024-06-02",
+      "year": "2024",
+      "from": "BOS",
+      "to": "DEN",
+      "airline": "Unknown",
+      "miles": 1750
+    },
+    {
+      "date": "2024-06-08",
+      "year": "2024",
+      "from": "DEN",
+      "to": "BOS",
+      "airline": "Unknown",
+      "miles": 1750
+    },
+    {
+      "date": "2024-06-25",
+      "year": "2024",
+      "from": "BOS",
+      "to": "SFO",
+      "airline": "Unknown",
+      "miles": 2700
+    },
+    {
+      "date": "2024-06-27",
+      "year": "2024",
+      "from": "SFO",
+      "to": "BOS",
+      "airline": "Unknown",
+      "miles": 2700
+    },
+    {
+      "date": "2024-07-25",
+      "year": "2024",
+      "from": "BOS",
+      "to": "BZN",
+      "airline": "Unknown",
+      "miles": 2100
+    },
+    {
+      "date": "2024-07-29",
+      "year": "2024",
+      "from": "BZN",
+      "to": "BOS",
+      "airline": "Unknown",
+      "miles": 2100
+    },
+    {
+      "date": "2024-10-10",
+      "year": "2024",
+      "from": "BOS",
+      "to": "ORD",
+      "airline": "Unknown",
+      "miles": 850
+    },
+    {
+      "date": "2024-10-13",
+      "year": "2024",
+      "from": "ORD",
+      "to": "BOS",
+      "airline": "Unknown",
+      "miles": 850
+    },
+    {
+      "date": "2024-10-25",
+      "year": "2024",
+      "from": "BOS",
+      "to": "CLE",
+      "airline": "Unknown",
+      "miles": 550
+    },
+    {
+      "date": "2024-10-28",
+      "year": "2024",
+      "from": "CLE",
+      "to": "BOS",
+      "airline": "Unknown",
+      "miles": 550
+    },
+    {
+      "date": "2024-11-26",
+      "year": "2024",
+      "from": "BOS",
+      "to": "IAH",
+      "airline": "Unknown",
+      "miles": 1600
+    },
+    {
+      "date": "2024-12-02",
+      "year": "2024",
+      "from": "IAH",
+      "to": "DEN",
+      "airline": "Unknown",
+      "miles": 880
+    },
+    {
+      "date": "2024-12-06",
+      "year": "2024",
+      "from": "DEN",
+      "to": "BOS",
+      "airline": "Unknown",
+      "miles": 1750
+    },
+    {
+      "date": "2024-12-19",
+      "year": "2024",
+      "from": "BOS",
+      "to": "HOU",
+      "airline": "Unknown",
+      "miles": 1600
+    },
+    {
+      "date": "2024-12-26",
+      "year": "2024",
+      "from": "HOU",
+      "to": "DEN",
+      "airline": "Unknown",
+      "miles": 880
+    },
+    {
+      "date": "2024-12-30",
+      "year": "2024",
+      "from": "DEN",
+      "to": "JFK",
+      "airline": "Unknown",
+      "miles": 1620
+    },
+    {
+      "date": "2025-10-10",
+      "year": "2025",
+      "from": "BOS",
+      "to": "CLE",
+      "airline": "Delta",
+      "miles": 563
+    },
+    {
+      "date": "2025-10-13",
+      "year": "2025",
+      "from": "CLE",
+      "to": "BOS",
+      "airline": "Delta",
+      "miles": 563
+    },
+    {
+      "date": "2025-11-09",
+      "year": "2025",
+      "from": "BOS",
+      "to": "PHX",
+      "airline": "American",
+      "miles": 2300
+    },
+    {
+      "date": "2025-11-22",
+      "year": "2025",
+      "from": "DEN",
+      "to": "BOS",
+      "airline": "Southwest",
+      "miles": 1754
+    },
+    {
+      "date": "2025-12-11",
+      "year": "2025",
+      "from": "BOS",
+      "to": "IAH",
+      "airline": "United",
+      "miles": 1597
+    },
+    {
+      "date": "2025-12-11",
+      "year": "2025",
+      "from": "IAH",
+      "to": "SCL",
+      "airline": "United",
+      "miles": 5036
+    },
+    {
+      "date": "2025-12-12",
+      "year": "2025",
+      "from": "SCL",
+      "to": "MDZ",
+      "airline": "Sky Airline",
+      "miles": 110
+    },
+    {
+      "date": "2025-12-26",
+      "year": "2025",
+      "from": "MDZ",
+      "to": "SCL",
+      "airline": "Sky Airline",
+      "miles": 110
+    },
+    {
+      "date": "2025-12-29",
+      "year": "2025",
+      "from": "MIA",
+      "to": "BOS",
+      "airline": "American",
+      "miles": 1258
+    },
+    {
+      "date": "2025-12-29",
+      "year": "2025",
+      "from": "SCL",
+      "to": "MIA",
+      "airline": "American",
+      "miles": 4127
+    },
+    {
+      "date": "2026-02-24",
+      "year": "2026",
+      "from": "BOS",
+      "to": "SMF",
+      "airline": "Unknown",
+      "miles": 2680
+    },
+    {
+      "date": "2026-02-28",
+      "year": "2026",
+      "from": "SMF",
+      "to": "SAN",
+      "airline": "Unknown",
+      "miles": 480
+    },
+    {
+      "date": "2026-03-02",
+      "year": "2026",
+      "from": "SAN",
+      "to": "BOS",
+      "airline": "Unknown",
+      "miles": 2590
+    },
+    {
+      "date": "2026-03-12",
+      "year": "2026",
+      "from": "BOS",
+      "to": "DEN",
+      "airline": "Unknown",
+      "miles": 1754
+    },
+    {
+      "date": "2026-03-18",
+      "year": "2026",
+      "from": "DEN",
+      "to": "BOS",
+      "airline": "Unknown",
+      "miles": 1754
+    },
+    {
+      "date": "2026-03-27",
+      "year": "2026",
+      "from": "BOS",
+      "to": "RSW",
+      "airline": "JetBlue",
+      "miles": 1251
+    },
+    {
+      "date": "2026-03-31",
+      "year": "2026",
+      "from": "RSW",
+      "to": "BOS",
+      "airline": "JetBlue",
+      "miles": 1251
+    },
+    {
+      "date": "2026-05-05",
+      "year": "2026",
+      "from": "BOS",
+      "to": "AMS",
+      "airline": "Delta",
+      "miles": 3440
+    },
+    {
+      "date": "2026-05-06",
+      "year": "2026",
+      "from": "AMS",
+      "to": "ORK",
+      "airline": "Delta",
+      "miles": 570
+    },
+    {
+      "date": "2026-05-11",
+      "year": "2026",
+      "from": "AMS",
+      "to": "BOS",
+      "airline": "Delta",
+      "miles": 3440
+    },
+    {
+      "date": "2026-05-11",
+      "year": "2026",
+      "from": "ORK",
+      "to": "AMS",
+      "airline": "Delta",
+      "miles": 570
+    },
+    {
+      "date": "2026-05-15",
+      "year": "2026",
+      "from": "BOS",
+      "to": "SAN",
+      "airline": "Delta",
+      "miles": 2582
+    },
+    {
+      "date": "2026-05-17",
+      "year": "2026",
+      "from": "SAN",
+      "to": "BOS",
+      "airline": "Delta",
+      "miles": 2582
+    },
+    {
+      "date": "2026-09-25",
+      "year": "2026",
+      "from": "BOS",
+      "to": "DUB",
+      "airline": "Aer Lingus",
+      "miles": 2986
+    },
+    {
+      "date": "2026-09-26",
+      "year": "2026",
+      "from": "DUB",
+      "to": "BER",
+      "airline": "Aer Lingus",
+      "miles": 818
+    }
+  ]
+}

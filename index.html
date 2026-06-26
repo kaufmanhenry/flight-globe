@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flight Globe</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main id="app">
+      <header id="hud">
+        <h1>Flights</h1>
+        <p id="stats" class="stats">…</p>
+      </header>
+
+      <div id="globe-wrap">
+        <canvas id="globe"></canvas>
+      </div>
+
+      <aside id="controls">
+        <section class="panel">
+          <h2>Year</h2>
+          <div id="years" class="pills"></div>
+        </section>
+        <section class="panel">
+          <h2>Airline</h2>
+          <div id="airlines" class="legend"></div>
+        </section>
+      </aside>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

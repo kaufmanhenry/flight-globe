@@ -1,0 +1,208 @@
+import createGlobe from 'cobe';
+
+// ─── Airline colors (RGB 0–1) ────────────────────────────────────────────────
+const AIRLINE_COLORS = {
+  'Delta':       [0.93, 0.20, 0.28],
+  'American':    [0.13, 0.45, 0.82],
+  'United':      [0.30, 0.40, 0.85],
+  'Southwest':   [0.96, 0.62, 0.10],
+  'JetBlue':     [0.20, 0.55, 0.95],
+  'Aer Lingus':  [0.16, 0.66, 0.42],
+  'Sky Airline': [0.66, 0.30, 0.82],
+  'Unknown':     [0.55, 0.58, 0.64],
+};
+
+function airlineColor(name) {
+  if (AIRLINE_COLORS[name]) return AIRLINE_COLORS[name];
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+  return hslToRgb01((h % 360) / 360, 0.6, 0.62);
+}
+
+function hslToRgb01(h, s, l) {
+  if (s === 0) return [l, l, l];
+  const hue2rgb = (p, q, t) => {
+    if (t < 0) t += 1;
+    if (t > 1) t -= 1;
+    if (t < 1 / 6) return p + (q - p) * 6 * t;
+    if (t < 1 / 2) return q;
+    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+    return p;
+  };
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  return [hue2rgb(p, q, h + 1 / 3), hue2rgb(p, q, h), hue2rgb(p, q, h - 1 / 3)];
+}
+
+const rgbCss = ([r, g, b]) => `rgb(${Math.round(r * 255)},${Math.round(g * 255)},${Math.round(b * 255)})`;
+
+// ─── DOM ─────────────────────────────────────────────────────────────────────
+const canvas = document.getElementById('globe');
+const statsEl = document.getElementById('stats');
+const yearsEl = document.getElementById('years');
+const airlinesEl = document.getElementById('airlines');
+
+// ─── State ───────────────────────────────────────────────────────────────────
+let DATA = null;
+const airportByCode = {};
+const state = { year: 'all', airlines: new Set() };
+
+// Globe / animation
+let globe = null;
+let phi = 0;
+const theta = 0.25;
+let width = 0;
+let pointerInteracting = null;
+
+// ─── Init ────────────────────────────────────────────────────────────────────
+async function init() {
+  DATA = await fetch('flights.json').then((r) => r.json());
+  for (const a of DATA.airports) airportByCode[a.code] = a;
+  state.airlines = new Set(DATA.airlines.map((a) => a.name)); // all on
+
+  renderControls();
+  setupInteraction();
+  onResize();
+  rebuild();
+  startLoop();
+  window.addEventListener('resize', onResize);
+}
+
+// ─── Filtering + scene ───────────────────────────────────────────────────────
+function filteredFlights() {
+  return DATA.flights.filter(
+    (f) => (state.year === 'all' || f.year === state.year) && state.airlines.has(f.airline)
+  );
+}
+
+function buildScene(flights) {
+  const counts = {};
+  for (const f of flights) {
+    counts[f.from] = (counts[f.from] || 0) + 1;
+    counts[f.to] = (counts[f.to] || 0) + 1;
+  }
+  const markers = Object.entries(counts).map(([code, n]) => {
+    const a = airportByCode[code];
+    return { location: [a.lat, a.lng], size: 0.028 + (Math.min(n, 16) / 16) * 0.055 };
+  });
+  const arcs = flights.map((f) => {
+    const a = airportByCode[f.from];
+    const b = airportByCode[f.to];
+    return { from: [a.lat, a.lng], to: [b.lat, b.lng], color: airlineColor(f.airline) };
+  });
+  return { markers, arcs };
+}
+
+function rebuild() {
+  const flights = filteredFlights();
+  const { markers, arcs } = buildScene(flights);
+  mountGlobe(markers, arcs);
+  updateStats(flights, markers.length);
+}
+
+function mountGlobe(markers, arcs) {
+  if (globe) globe.destroy();
+  const size = Math.max(1, width) * 2;
+  globe = createGlobe(canvas, {
+    devicePixelRatio: 2,
+    width: size,
+    height: size,
+    phi,
+    theta,
+    dark: 1,
+    diffuse: 1.1,
+    mapSamples: 16000,
+    mapBrightness: 5,
+    baseColor: [0.26, 0.30, 0.40],
+    markerColor: [1, 0.82, 0.38],
+    glowColor: [0.09, 0.12, 0.20],
+    arcColor: [0.55, 0.70, 1],
+    arcWidth: 0.45,
+    arcHeight: 0.45,
+    markerElevation: 0,
+    markers,
+    arcs,
+  });
+}
+
+function startLoop() {
+  const frame = () => {
+    if (pointerInteracting === null) phi += 0.0032; // auto-rotate when idle
+    const size = Math.max(1, width) * 2;
+    if (globe) globe.update({ phi, theta, width: size, height: size });
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+
+function onResize() {
+  width = canvas.offsetWidth;
+  // cobe v2 does not manage the canvas backing store — size it ourselves (dpr 2).
+  const px = Math.max(1, Math.round(width * 2));
+  canvas.width = px;
+  canvas.height = px;
+}
+
+function setupInteraction() {
+  canvas.addEventListener('pointerdown', (e) => {
+    pointerInteracting = e.clientX;
+    canvas.style.cursor = 'grabbing';
+  });
+  window.addEventListener('pointerup', () => {
+    pointerInteracting = null;
+    canvas.style.cursor = 'grab';
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (pointerInteracting !== null) {
+      phi += (e.clientX - pointerInteracting) / 220;
+      pointerInteracting = e.clientX;
+    }
+  });
+}
+
+// ─── Stats ───────────────────────────────────────────────────────────────────
+function updateStats(flights, airportCount) {
+  const miles = flights.reduce((s, f) => s + f.miles, 0);
+  const countries = new Set();
+  for (const f of flights) {
+    countries.add(airportByCode[f.from].country);
+    countries.add(airportByCode[f.to].country);
+  }
+  statsEl.textContent = `${flights.length} flights · ${miles.toLocaleString()} mi · ${airportCount} airports · ${countries.size} countries`;
+}
+
+// ─── Controls ────────────────────────────────────────────────────────────────
+function renderControls() {
+  yearsEl.innerHTML = '';
+  for (const y of ['all', ...DATA.years]) {
+    const b = document.createElement('button');
+    b.className = 'pill' + (state.year === y ? ' on' : '');
+    b.textContent = y === 'all' ? 'All' : y;
+    b.dataset.year = y;
+    b.onclick = () => {
+      state.year = y;
+      for (const el of yearsEl.children) el.classList.toggle('on', el.dataset.year === y);
+      rebuild();
+    };
+    yearsEl.appendChild(b);
+  }
+
+  airlinesEl.innerHTML = '';
+  for (const a of DATA.airlines) {
+    const row = document.createElement('div');
+    row.className = 'airline';
+    const css = rgbCss(airlineColor(a.name));
+    row.innerHTML =
+      `<span class="dot" style="background:${css};color:${css}"></span>` +
+      `<span class="name">${a.name}</span><span class="count">${a.count}</span>`;
+    row.onclick = () => {
+      if (state.airlines.has(a.name)) state.airlines.delete(a.name);
+      else state.airlines.add(a.name);
+      row.classList.toggle('off', !state.airlines.has(a.name));
+      rebuild();
+    };
+    airlinesEl.appendChild(row);
+  }
+}
+
+init();
