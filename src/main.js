@@ -65,10 +65,8 @@ async function init() {
 
   renderControls();
   setupInteraction();
-  onResize();
   rebuild();
   startLoop();
-  window.addEventListener('resize', onResize);
 }
 
 // ─── Filtering + scene ───────────────────────────────────────────────────────
@@ -108,8 +106,11 @@ function mountGlobe(markers, arcs) {
   if (globe) globe.destroy();
   globe = createGlobe(canvas, {
     devicePixelRatio: 2,
-    width: canvas.width,
-    height: canvas.height,
+    // Pass the CSS layout size; cobe sets the backing store to width × dpr.
+    // (Must NOT pass canvas.width here — cobe mutates it, and feeding it back
+    // each frame doubles the buffer every frame → runaway re-render.)
+    width: canvas.offsetWidth,
+    height: canvas.offsetHeight,
     phi,
     theta,
     dark: 1,
@@ -131,18 +132,10 @@ function mountGlobe(markers, arcs) {
 function startLoop() {
   const frame = () => {
     if (pointer === null) phi += 0.0032; // auto-rotate when idle
-    if (globe) globe.update({ phi, theta, width: canvas.width, height: canvas.height });
+    if (globe) globe.update({ phi, theta, width: canvas.offsetWidth, height: canvas.offsetHeight });
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
-}
-
-function onResize() {
-  // Full-bleed: size the backing store to the viewport (dpr 2). cobe v2 does
-  // not manage the canvas backing store, so we set it; non-square is fine
-  // (cobe aspect-corrects so the globe stays round and centered).
-  canvas.width = Math.max(1, Math.round(canvas.offsetWidth * 2));
-  canvas.height = Math.max(1, Math.round(canvas.offsetHeight * 2));
 }
 
 function setupInteraction() {
