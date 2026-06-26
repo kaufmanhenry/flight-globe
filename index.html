@@ -2,7 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#06080f" />
     <title>Flight Globe</title>
     <link rel="stylesheet" href="/src/style.css" />
   </head>
@@ -23,6 +24,7 @@
         <div id="airport-info" hidden></div>
       </div>
 
+      <div id="sheet-backdrop" hidden></div>
       <aside id="controls">
         <section class="panel">
           <h2>Year</h2>
@@ -33,6 +35,7 @@
           <div id="airlines" class="legend"></div>
         </section>
       </aside>
+      <button id="filters-toggle" type="button">Filters</button>
     </main>
     <script type="module" src="/src/main.js"></script>
   </body>

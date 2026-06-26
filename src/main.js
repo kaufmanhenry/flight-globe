@@ -55,6 +55,9 @@ const insightsEl = document.getElementById('insights');
 let insightsOpen = false;
 const spinBtn = document.getElementById('spin-toggle');
 let spinning = true; // auto-rotation on/off
+const filtersToggle = document.getElementById('filters-toggle');
+const controlsEl = document.getElementById('controls');
+const sheetBackdrop = document.getElementById('sheet-backdrop');
 
 // ─── State ───────────────────────────────────────────────────────────────────
 let DATA = null;
@@ -125,6 +128,14 @@ async function init() {
     spinBtn.textContent = spinning ? '⏸ Pause' : '▶ Play';
     spinBtn.classList.toggle('on', !spinning);
   };
+  // Mobile filters bottom-sheet
+  const setSheet = (open) => {
+    controlsEl.classList.toggle('open', open);
+    sheetBackdrop.hidden = !open;
+    filtersToggle.textContent = open ? 'Done' : 'Filters';
+  };
+  filtersToggle.onclick = () => setSheet(!controlsEl.classList.contains('open'));
+  sheetBackdrop.onclick = () => setSheet(false);
   rebuild();
   startLoop();
   // On phones the square canvas is width-bound, leaving the globe small — start
