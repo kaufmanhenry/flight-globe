@@ -64,25 +64,39 @@ let dragDist = 0; // px moved during a drag, to tell clicks from drags
 // Selection / hit-testing
 const tooltip = document.getElementById('airport-info');
 let sceneCodes = []; // airport codes present in the current filter
-let selected = null; // { code, lat, lng, name, flights, dests }
+let sceneRoutes = []; // [{ from, to, flights }] in the current filter
+let selected = null; // { kind:'airport', code, lat, lng } | { kind:'route', from, to }
 
 // Replicate cobe v2's marker projection (lat/lng → normalized canvas x,y +
 // front-facing). Mirrors its U()/O(): sphere radius 0.8, scale 1 (we zoom via
 // CSS, not cobe), offset 0, square canvas (aspect 1). Uses the live phi/theta.
 const DEG = Math.PI / 180;
-function project(lat, lng) {
+function unit(lat, lng) {
   const latR = lat * DEG;
   const lngR = lng * DEG - Math.PI;
   const cl = Math.cos(latR);
-  const x = -cl * Math.cos(lngR) * 0.8;
-  const y = Math.sin(latR) * 0.8;
-  const z = cl * Math.sin(lngR) * 0.8;
+  return [-cl * Math.cos(lngR), Math.sin(latR), cl * Math.sin(lngR)];
+}
+function projO([x, y, z]) {
   const ct = Math.cos(theta), st = Math.sin(theta);
   const cp = Math.cos(phi), sp = Math.sin(phi);
   const c = cp * x + sp * z;
   const s = sp * st * x + ct * y - cp * st * z;
   const front = -sp * ct * x + st * y + cp * ct * z >= 0;
   return { nx: (c + 1) / 2, ny: (1 - s) / 2, front };
+}
+function project(lat, lng) {
+  const u = unit(lat, lng);
+  return projO([u[0] * 0.8, u[1] * 0.8, u[2] * 0.8]);
+}
+// Arc apex (cobe X()): the raised midpoint of the two endpoints.
+function arcApex(fLat, fLng, tLat, tLng) {
+  const a = unit(fLat, fLng), b = unit(tLat, tLng);
+  const m = [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+  const o = Math.hypot(m[0], m[1], m[2]);
+  if (o < 0.001) return null;
+  const i = 0.25 * 0.8 + (0.5 * (0.8 + 0.45)) / o; // ee=0.8, arcHeight=0.45
+  return projO([m[0] * i, m[1] * i, m[2] * i]);
 }
 
 // ─── Init ────────────────────────────────────────────────────────────────────
@@ -128,9 +142,23 @@ function rebuild() {
   const flights = filteredFlights();
   const { markers, arcs } = buildScene(flights);
   sceneCodes = [...new Set(flights.flatMap((f) => [f.from, f.to]))];
+  const routeMap = {};
+  for (const f of flights) {
+    const [c1, c2] = [f.from, f.to].sort();
+    const key = `${c1}|${c2}`;
+    (routeMap[key] || (routeMap[key] = { from: airportByCode[c1], to: airportByCode[c2], flights: [] })).flights.push(f);
+  }
+  sceneRoutes = Object.values(routeMap);
+
   mountGlobe(markers, arcs);
   updateStats(flights, markers.length);
-  if (selected && !sceneCodes.includes(selected.code)) clearSelection();
+  if (selected) {
+    const live =
+      selected.kind === 'airport'
+        ? sceneCodes.includes(selected.code)
+        : sceneCodes.includes(selected.from.code) && sceneCodes.includes(selected.to.code);
+    if (!live) clearSelection();
+  }
   if (insightsOpen) renderInsights();
 }
 
@@ -211,6 +239,46 @@ function airportAt(clientX, clientY) {
   return best;
 }
 
+// Nearest flight arc to a click. Approximates cobe's arc as a screen-space
+// quadratic bezier through the two endpoints and the raised apex.
+function routeAt(clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  const hitR = 9 * zoom + 6;
+  let best = null;
+  let bestD = hitR;
+  for (const r of sceneRoutes) {
+    const f = project(r.from.lat, r.from.lng);
+    const t = project(r.to.lat, r.to.lng);
+    const apex = arcApex(r.from.lat, r.from.lng, r.to.lat, r.to.lng);
+    if (!apex || (!f.front && !t.front && !apex.front)) continue;
+    const F = [rect.left + f.nx * rect.width, rect.top + f.ny * rect.height];
+    const T = [rect.left + t.nx * rect.width, rect.top + t.ny * rect.height];
+    const A = [rect.left + apex.nx * rect.width, rect.top + apex.ny * rect.height];
+    const cx = 2 * A[0] - 0.5 * F[0] - 0.5 * T[0]; // control so curve hits apex at s=0.5
+    const cy = 2 * A[1] - 0.5 * F[1] - 0.5 * T[1];
+    for (let s = 0; s <= 1; s += 0.05) {
+      const mt = 1 - s;
+      const bx = mt * mt * F[0] + 2 * mt * s * cx + s * s * T[0];
+      const by = mt * mt * F[1] + 2 * mt * s * cy + s * s * T[1];
+      const d = Math.hypot(clientX - bx, clientY - by);
+      if (d < bestD) { bestD = d; best = r; }
+    }
+  }
+  return best;
+}
+
+function selectRoute(r) {
+  const airlines = [...new Set(r.flights.map((f) => f.airline))];
+  const years = [...new Set(r.flights.map((f) => f.year))].sort();
+  selected = { kind: 'route', from: r.from, to: r.to };
+  tooltip.innerHTML =
+    `<div class="ai-name">${r.from.code} – ${r.to.code}</div>` +
+    `<div class="ai-sub">${r.flights.length} flight${r.flights.length !== 1 ? 's' : ''} · ${airlines.join(', ')} · ${years.join('/')}</div>`;
+  tooltip.hidden = false;
+  tooltip.style.opacity = '1';
+  positionTooltip();
+}
+
 function selectAirport(a) {
   const flights = filteredFlights().filter((f) => f.from === a.code || f.to === a.code);
   const destCounts = {};
@@ -219,7 +287,7 @@ function selectAirport(a) {
     destCounts[other] = (destCounts[other] || 0) + 1;
   }
   const dests = Object.entries(destCounts).sort((x, y) => y[1] - x[1]).map(([c]) => c);
-  selected = { code: a.code, lat: a.lat, lng: a.lng };
+  selected = { kind: 'airport', code: a.code, lat: a.lat, lng: a.lng };
   const more = dests.length > 6 ? ` +${dests.length - 6}` : '';
   tooltip.innerHTML =
     `<div class="ai-name">${a.name}<span class="ai-code">${a.code}</span></div>` +
@@ -237,8 +305,11 @@ function clearSelection() {
 }
 
 function positionTooltip() {
-  const p = project(selected.lat, selected.lng);
-  if (!p.front) { tooltip.style.opacity = '0'; return; } // behind the globe
+  const p =
+    selected.kind === 'route'
+      ? arcApex(selected.from.lat, selected.from.lng, selected.to.lat, selected.to.lng)
+      : project(selected.lat, selected.lng);
+  if (!p || !p.front) { tooltip.style.opacity = '0'; return; } // behind the globe
   const rect = canvas.getBoundingClientRect();
   tooltip.style.left = `${rect.left + p.nx * rect.width}px`;
   tooltip.style.top = `${rect.top + p.ny * rect.height}px`;
@@ -301,14 +372,17 @@ function setupInteraction() {
       theta = Math.max(-THETA_MAX, Math.min(THETA_MAX, theta + dy / 220)); // pan Y
       pointer = { x: e.clientX, y: e.clientY };
     } else {
-      canvas.style.cursor = airportAt(e.clientX, e.clientY) ? 'pointer' : 'grab'; // hover affordance
+      const over = airportAt(e.clientX, e.clientY) || routeAt(e.clientX, e.clientY);
+      canvas.style.cursor = over ? 'pointer' : 'grab'; // hover affordance
     }
   });
   canvas.addEventListener('click', (e) => {
     if (dragDist > 6) return; // a drag, not a click
-    const a = airportAt(e.clientX, e.clientY);
-    if (a) selectAirport(a);
-    else clearSelection();
+    const a = airportAt(e.clientX, e.clientY); // dots take priority over arcs
+    if (a) return selectAirport(a);
+    const r = routeAt(e.clientX, e.clientY);
+    if (r) return selectRoute(r);
+    clearSelection();
   });
   // Scroll / pinch to zoom (multiplicative so it feels even at every level).
   canvas.addEventListener(
