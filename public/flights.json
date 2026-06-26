@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-06-26T20:14:28.951Z",
+  "generatedAt": "2026-06-26T21:13:58.269Z",
   "stats": {
     "flights": 49,
-    "miles": 86896,
-    "airports": 22,
+    "miles": 86818,
+    "airports": 23,
     "countries": 7
   },
   "years": [
@@ -14,7 +14,11 @@
   "airlines": [
     {
       "name": "Unknown",
-      "count": 27
+      "count": 15
+    },
+    {
+      "name": "United",
+      "count": 8
     },
     {
       "name": "Delta",
@@ -25,7 +29,11 @@
       "count": 5
     },
     {
-      "name": "United",
+      "name": "JetBlue",
+      "count": 5
+    },
+    {
+      "name": "Southwest",
       "count": 2
     },
     {
@@ -33,15 +41,15 @@
       "count": 2
     },
     {
-      "name": "JetBlue",
-      "count": 2
-    },
-    {
       "name": "Aer Lingus",
       "count": 2
     },
     {
-      "name": "Southwest",
+      "name": "Swiss",
+      "count": 1
+    },
+    {
+      "name": "Lufthansa",
       "count": 1
     }
   ],
@@ -52,7 +60,7 @@
       "country": "US",
       "lat": 42.3656,
       "lng": -71.0096,
-      "visits": 38
+      "visits": 37
     },
     {
       "code": "DEN",
@@ -199,6 +207,14 @@
       "visits": 1
     },
     {
+      "code": "ORH",
+      "name": "Worcester",
+      "country": "US",
+      "lat": 42.2673,
+      "lng": -71.8757,
+      "visits": 1
+    },
+    {
       "code": "JFK",
       "name": "New York JFK",
       "country": "US",
@@ -245,7 +261,7 @@
       "year": "2024",
       "from": "BOS",
       "to": "VLC",
-      "airline": "Unknown",
+      "airline": "Swiss",
       "miles": 3700
     },
     {
@@ -253,7 +269,7 @@
       "year": "2024",
       "from": "BCN",
       "to": "BOS",
-      "airline": "Unknown",
+      "airline": "Lufthansa",
       "miles": 3700
     },
     {
@@ -268,9 +284,9 @@
       "date": "2024-03-31",
       "year": "2024",
       "from": "RSW",
-      "to": "BOS",
-      "airline": "Unknown",
-      "miles": 1300
+      "to": "ORH",
+      "airline": "JetBlue",
+      "miles": 1222
     },
     {
       "date": "2024-05-09",
@@ -325,7 +341,7 @@
       "year": "2024",
       "from": "BOS",
       "to": "BZN",
-      "airline": "Unknown",
+      "airline": "United",
       "miles": 2100
     },
     {
@@ -333,7 +349,7 @@
       "year": "2024",
       "from": "BZN",
       "to": "BOS",
-      "airline": "Unknown",
+      "airline": "United",
       "miles": 2100
     },
     {
@@ -341,7 +357,7 @@
       "year": "2024",
       "from": "BOS",
       "to": "ORD",
-      "airline": "Unknown",
+      "airline": "JetBlue",
       "miles": 850
     },
     {
@@ -349,7 +365,7 @@
       "year": "2024",
       "from": "ORD",
       "to": "BOS",
-      "airline": "Unknown",
+      "airline": "JetBlue",
       "miles": 850
     },
     {
@@ -357,7 +373,7 @@
       "year": "2024",
       "from": "BOS",
       "to": "CLE",
-      "airline": "Unknown",
+      "airline": "United",
       "miles": 550
     },
     {
@@ -365,7 +381,7 @@
       "year": "2024",
       "from": "CLE",
       "to": "BOS",
-      "airline": "Unknown",
+      "airline": "United",
       "miles": 550
     },
     {
@@ -373,7 +389,7 @@
       "year": "2024",
       "from": "BOS",
       "to": "IAH",
-      "airline": "Unknown",
+      "airline": "United",
       "miles": 1600
     },
     {
@@ -381,7 +397,7 @@
       "year": "2024",
       "from": "IAH",
       "to": "DEN",
-      "airline": "Unknown",
+      "airline": "United",
       "miles": 880
     },
     {
@@ -405,7 +421,7 @@
       "year": "2024",
       "from": "HOU",
       "to": "DEN",
-      "airline": "Unknown",
+      "airline": "Southwest",
       "miles": 880
     },
     {
