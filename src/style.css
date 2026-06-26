@@ -47,21 +47,21 @@ html, body {
 #globe-wrap {
   position: absolute;
   inset: 0;
-  overflow: hidden;
+  overflow: hidden; /* clip the zoomed-up canvas at the screen edge, not a box */
 }
-/* cobe needs a SQUARE canvas (non-square squishes the globe). Size it to the
-   larger viewport dimension and center it, so its edges sit at/beyond the
-   screen edges — zooming then clips at the screen edge, not a small box.
-   The globe is sized down to a nice resting size via the scale in JS. */
+/* Modest square canvas (fast, round). Zoom is a CSS transform on the canvas,
+   so the WebGL buffer stays small and clipping happens at the screen edge. */
 #globe {
   position: absolute;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%);
-  width: max(100vw, 100vh);
-  height: max(100vw, 100vh);
+  transform: translate(-50%, -50%) scale(1);
+  transform-origin: center;
+  width: min(86vh, 86vw, 720px);
+  height: min(86vh, 86vw, 720px);
   cursor: grab;
   touch-action: none;
+  will-change: transform;
 }
 
 /* Controls */

@@ -52,18 +52,10 @@ let globe = null;
 let phi = 0;
 let theta = 0.25;
 const THETA_MAX = 1.4; // clamp vertical pan so the poles don't flip
-const GLOBE_FRACTION = 0.72; // resting globe diameter ≈ this × viewport height
-let zoom = 1; // user zoom multiplier (wheel)
-const ZOOM_MIN = 0.5;
-const ZOOM_MAX = 5;
+let zoom = 1; // CSS-transform zoom on the canvas (not cobe scale)
+const ZOOM_MIN = 0.8;
+const ZOOM_MAX = 3;
 let pointer = null; // {x, y} while dragging, else null
-
-// The canvas is a square sized to the larger viewport dim; translate the
-// desired "fraction of viewport height" into cobe's scale units.
-function effectiveScale() {
-  const side = canvas.offsetWidth || 1;
-  return ((GLOBE_FRACTION * window.innerHeight) / side) * zoom;
-}
 
 // ─── Init ────────────────────────────────────────────────────────────────────
 async function init() {
@@ -120,7 +112,6 @@ function mountGlobe(markers, arcs) {
     height: canvas.height,
     phi,
     theta,
-    scale: effectiveScale(),
     dark: 1,
     diffuse: 1.1,
     mapSamples: 16000,
@@ -140,7 +131,7 @@ function mountGlobe(markers, arcs) {
 function startLoop() {
   const frame = () => {
     if (pointer === null) phi += 0.0032; // auto-rotate when idle
-    if (globe) globe.update({ phi, theta, scale: effectiveScale(), width: canvas.width, height: canvas.height });
+    if (globe) globe.update({ phi, theta, width: canvas.width, height: canvas.height });
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
@@ -175,6 +166,7 @@ function setupInteraction() {
     (e) => {
       e.preventDefault();
       zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, zoom * Math.exp(-e.deltaY * 0.0015)));
+      canvas.style.transform = `translate(-50%, -50%) scale(${zoom})`;
     },
     { passive: false }
   );
