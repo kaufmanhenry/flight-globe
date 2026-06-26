@@ -62,6 +62,7 @@ const ZOOM_MIN = 0.8;
 const ZOOM_MAX = 3;
 let pointer = null; // {x, y} while dragging, else null
 let dragDist = 0; // px moved during a drag, to tell clicks from drags
+let pinchDist = 0; // finger spread during a 2-finger pinch (touch zoom)
 
 // Selection / hit-testing
 const tooltip = document.getElementById('airport-info');
@@ -371,6 +372,7 @@ function setupInteraction() {
     pointer = null;
   });
   window.addEventListener('pointermove', (e) => {
+    if (pinchDist) return; // ignore moves mid-pinch
     if (pointer) {
       const dx = e.clientX - pointer.x;
       const dy = e.clientY - pointer.y;
@@ -396,11 +398,44 @@ function setupInteraction() {
     'wheel',
     (e) => {
       e.preventDefault();
-      zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, zoom * Math.exp(-e.deltaY * 0.0015)));
-      canvas.style.transform = `translate(-50%, -50%) scale(${zoom})`;
+      setZoom(zoom * Math.exp(-e.deltaY * 0.0015));
     },
     { passive: false }
   );
+
+  // Pinch to zoom (touch): two fingers spreading/closing scales the globe.
+  const touchDist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  canvas.addEventListener(
+    'touchstart',
+    (e) => {
+      if (e.touches.length === 2) {
+        pinchDist = touchDist(e.touches);
+        pointer = null; // cancel single-finger drag
+        dragDist = 1000; // suppress the post-pinch click
+      }
+    },
+    { passive: false }
+  );
+  canvas.addEventListener(
+    'touchmove',
+    (e) => {
+      if (e.touches.length === 2 && pinchDist) {
+        e.preventDefault();
+        const d = touchDist(e.touches);
+        if (d > 0) setZoom(zoom * (d / pinchDist));
+        pinchDist = d;
+      }
+    },
+    { passive: false }
+  );
+  const endPinch = (e) => { if (e.touches.length < 2) pinchDist = 0; };
+  canvas.addEventListener('touchend', endPinch);
+  canvas.addEventListener('touchcancel', endPinch);
+}
+
+function setZoom(z) {
+  zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z));
+  canvas.style.transform = `translate(-50%, -50%) scale(${zoom})`;
 }
 
 // ─── Stats ───────────────────────────────────────────────────────────────────
