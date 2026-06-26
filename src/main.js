@@ -44,6 +44,8 @@ const airlinesEl = document.getElementById('airlines');
 const insightsBtn = document.getElementById('insights-toggle');
 const insightsEl = document.getElementById('insights');
 let insightsOpen = false;
+const spinBtn = document.getElementById('spin-toggle');
+let spinning = true; // auto-rotation on/off
 
 // ─── State ───────────────────────────────────────────────────────────────────
 let DATA = null;
@@ -108,6 +110,11 @@ async function init() {
   renderControls();
   setupInteraction();
   insightsBtn.onclick = toggleInsights;
+  spinBtn.onclick = () => {
+    spinning = !spinning;
+    spinBtn.textContent = spinning ? '⏸ Pause' : '▶ Play';
+    spinBtn.classList.toggle('on', !spinning);
+  };
   rebuild();
   startLoop();
 }
@@ -345,7 +352,7 @@ function mountGlobe(markers, arcs) {
 
 function startLoop() {
   const frame = () => {
-    if (pointer === null) phi += 0.0032; // auto-rotate when idle
+    if (spinning && pointer === null) phi += 0.0032; // auto-rotate when idle (unless paused)
     if (globe) globe.update({ phi, theta, width: canvas.offsetWidth, height: canvas.offsetHeight });
     if (selected) positionTooltip(); // keep the label glued to the dot as it spins
     requestAnimationFrame(frame);

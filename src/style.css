@@ -132,9 +132,9 @@ html, body {
   font-size: 12px;
 }
 
-#insights-toggle {
+.hud-btns { display: flex; gap: 8px; margin-top: 12px; }
+.hud-btn {
   pointer-events: auto;
-  margin-top: 12px;
   background: var(--chip);
   border: 1px solid var(--line);
   color: var(--fg);
@@ -144,8 +144,8 @@ html, body {
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s;
 }
-#insights-toggle:hover { border-color: rgba(255, 255, 255, 0.3); }
-#insights-toggle.on { background: var(--chip-on); border-color: rgba(255, 255, 255, 0.4); }
+.hud-btn:hover { border-color: rgba(255, 255, 255, 0.3); }
+.hud-btn.on { background: var(--chip-on); border-color: rgba(255, 255, 255, 0.4); }
 
 #insights {
   position: absolute;
