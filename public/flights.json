@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-10-22T16:11:20.868Z",
+  "generatedAt": "2026-10-22T17:47:02.407Z",
   "stats": {
-    "flights": 66,
-    "miles": 119538,
-    "airports": 27,
+    "flights": 76,
+    "miles": 129379,
+    "airports": 30,
     "countries": 10
   },
   "years": [
@@ -18,22 +18,26 @@
     },
     {
       "name": "Delta",
-      "count": 13
-    },
-    {
-      "name": "United",
-      "count": 8
+      "count": 14
     },
     {
       "name": "American",
-      "count": 7
+      "count": 10
+    },
+    {
+      "name": "United",
+      "count": 10
     },
     {
       "name": "Southwest",
-      "count": 4
+      "count": 5
     },
     {
       "name": "Swiss",
+      "count": 3
+    },
+    {
+      "name": "Unknown",
       "count": 3
     },
     {
@@ -68,7 +72,7 @@
       "country": "US",
       "lat": 42.3656,
       "lng": -71.0096,
-      "visits": 48
+      "visits": 52
     },
     {
       "code": "DEN",
@@ -76,7 +80,7 @@
       "country": "US",
       "lat": 39.8561,
       "lng": -104.6737,
-      "visits": 13
+      "visits": 17
     },
     {
       "code": "SMF",
@@ -103,6 +107,14 @@
       "visits": 6
     },
     {
+      "code": "CLT",
+      "name": "Charlotte",
+      "country": "US",
+      "lat": 35.214,
+      "lng": -80.9431,
+      "visits": 4
+    },
+    {
       "code": "ZRH",
       "name": "Zurich",
       "country": "CH",
@@ -116,6 +128,14 @@
       "country": "US",
       "lat": 26.5362,
       "lng": -81.7552,
+      "visits": 4
+    },
+    {
+      "code": "SFO",
+      "name": "San Francisco",
+      "country": "US",
+      "lat": 37.6213,
+      "lng": -122.379,
       "visits": 4
     },
     {
@@ -159,6 +179,14 @@
       "visits": 4
     },
     {
+      "code": "PHX",
+      "name": "Phoenix",
+      "country": "US",
+      "lat": 33.4342,
+      "lng": -112.0116,
+      "visits": 3
+    },
+    {
       "code": "BCN",
       "name": "Barcelona",
       "country": "ES",
@@ -175,11 +203,11 @@
       "visits": 2
     },
     {
-      "code": "SFO",
-      "name": "San Francisco",
+      "code": "EWR",
+      "name": "Newark",
       "country": "US",
-      "lat": 37.6213,
-      "lng": -122.379,
+      "lat": 40.6895,
+      "lng": -74.1745,
       "visits": 2
     },
     {
@@ -212,6 +240,14 @@
       "country": "US",
       "lat": 25.7959,
       "lng": -80.287,
+      "visits": 2
+    },
+    {
+      "code": "MSP",
+      "name": "Minneapolis",
+      "country": "US",
+      "lat": 44.8848,
+      "lng": -93.2223,
       "visits": 2
     },
     {
@@ -252,14 +288,6 @@
       "country": "US",
       "lat": 40.6413,
       "lng": -73.7781,
-      "visits": 1
-    },
-    {
-      "code": "PHX",
-      "name": "Phoenix",
-      "country": "US",
-      "lat": 33.4342,
-      "lng": -112.0116,
       "visits": 1
     },
     {
@@ -305,20 +333,36 @@
   ],
   "flights": [
     {
-      "date": "2024-02-24",
+      "date": "2024-02-23",
       "year": "2024",
       "from": "BOS",
+      "to": "PHX",
+      "airline": "American",
+      "miles": 2295
+    },
+    {
+      "date": "2024-02-23",
+      "year": "2024",
+      "from": "PHX",
       "to": "SMF",
       "airline": "American",
-      "miles": 2700
+      "miles": 646
     },
     {
       "date": "2024-02-27",
       "year": "2024",
       "from": "SMF",
+      "to": "CLT",
+      "airline": "American",
+      "miles": 2239
+    },
+    {
+      "date": "2024-02-28",
+      "year": "2024",
+      "from": "CLT",
       "to": "BOS",
       "airline": "American",
-      "miles": 2700
+      "miles": 727
     },
     {
       "date": "2024-03-08",
@@ -420,17 +464,33 @@
       "date": "2024-07-25",
       "year": "2024",
       "from": "BOS",
+      "to": "EWR",
+      "airline": "United",
+      "miles": 201
+    },
+    {
+      "date": "2024-07-25",
+      "year": "2024",
+      "from": "EWR",
       "to": "BZN",
       "airline": "United",
-      "miles": 2100
+      "miles": 1877
     },
     {
       "date": "2024-07-29",
       "year": "2024",
       "from": "BZN",
+      "to": "DEN",
+      "airline": "United",
+      "miles": 524
+    },
+    {
+      "date": "2024-07-29",
+      "year": "2024",
+      "from": "DEN",
       "to": "BOS",
       "airline": "United",
-      "miles": 2100
+      "miles": 1750
     },
     {
       "date": "2024-10-10",
@@ -532,9 +592,17 @@
       "date": "2025-03-05",
       "year": "2025",
       "from": "BOS",
+      "to": "CLT",
+      "airline": "American",
+      "miles": 727
+    },
+    {
+      "date": "2025-03-05",
+      "year": "2025",
+      "from": "CLT",
       "to": "SMF",
       "airline": "American",
-      "miles": 2629
+      "miles": 2239
     },
     {
       "date": "2025-03-09",
@@ -559,6 +627,22 @@
       "to": "BOS",
       "airline": "Southwest",
       "miles": 2582
+    },
+    {
+      "date": "2025-05-05",
+      "year": "2025",
+      "from": "BOS",
+      "to": "SFO",
+      "airline": "Unknown",
+      "miles": 2697
+    },
+    {
+      "date": "2025-05-08",
+      "year": "2025",
+      "from": "SFO",
+      "to": "BOS",
+      "airline": "Unknown",
+      "miles": 2697
     },
     {
       "date": "2025-07-24",
@@ -668,9 +752,17 @@
       "date": "2026-02-24",
       "year": "2026",
       "from": "BOS",
+      "to": "MSP",
+      "airline": "Delta",
+      "miles": 1121
+    },
+    {
+      "date": "2026-02-24",
+      "year": "2026",
+      "from": "MSP",
       "to": "SMF",
       "airline": "Delta",
-      "miles": 2680
+      "miles": 1514
     },
     {
       "date": "2026-02-28",
@@ -697,12 +789,12 @@
       "miles": 1754
     },
     {
-      "date": "2026-03-18",
+      "date": "2026-03-17",
       "year": "2026",
       "from": "DEN",
       "to": "BOS",
       "airline": "JetBlue",
-      "miles": 1754
+      "miles": 1750
     },
     {
       "date": "2026-03-27",
@@ -767,6 +859,22 @@
       "to": "BOS",
       "airline": "Delta",
       "miles": 2582
+    },
+    {
+      "date": "2026-05-26",
+      "year": "2026",
+      "from": "BOS",
+      "to": "DEN",
+      "airline": "Unknown",
+      "miles": 1750
+    },
+    {
+      "date": "2026-05-29",
+      "year": "2026",
+      "from": "DEN",
+      "to": "BOS",
+      "airline": "Southwest",
+      "miles": 1750
     },
     {
       "date": "2026-08-30",
