@@ -35,7 +35,8 @@ about any `planned` note whose date has passed.
 
 A new airline gets a hashed color automatically; for a brand color and logo, add
 it to `AIRLINE_COLORS` / `AIRLINE_IATA` in `src/main.js` and drop the logo at
-`public/logos/<IATA>.png` (252×75 from `https://pics.avs.io/252/75/<IATA>.png`).
+`public/logos/<IATA>.png` (252×75 from `https://pics.avs.io/252/75/<IATA>.png`;
+LEVEL's `LL.png` was composed by hand since avs.io has none).
 
 ## Develop
 

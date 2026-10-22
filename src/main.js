@@ -14,7 +14,7 @@ const AIRLINE_COLORS = {
   'Sky Airline': [0.50, 0.22, 0.68], // Sky purple
   'Condor':      [0.96, 0.52, 0.08], // Condor sunshine (shifted orange vs Lufthansa)
   'TAP':         [0.36, 0.72, 0.18], // TAP green
-  'LEVEL':       [0.93, 0.36, 0.40], // LEVEL coral
+  'LEVEL':       [0.00, 0.67, 0.86], // LEVEL sky blue
   'Unknown':     [0.55, 0.58, 0.64],
 };
 
@@ -22,7 +22,7 @@ const AIRLINE_COLORS = {
 const AIRLINE_IATA = {
   'Delta': 'DL', 'United': 'UA', 'American': 'AA', 'Southwest': 'WN', 'JetBlue': 'B6',
   'Alaska': 'AS', 'Aer Lingus': 'EI', 'Swiss': 'LX', 'Lufthansa': 'LH', 'Sky Airline': 'H2',
-  'Condor': 'DE', 'TAP': 'TP',
+  'Condor': 'DE', 'TAP': 'TP', 'LEVEL': 'LL',
 };
 
 function airlineColor(name) {
