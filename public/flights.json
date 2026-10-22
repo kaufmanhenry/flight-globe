@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-06-26T22:10:28.448Z",
+  "generatedAt": "2026-10-22T15:49:51.727Z",
   "stats": {
-    "flights": 60,
-    "miles": 106568,
-    "airports": 25,
-    "countries": 8
+    "flights": 66,
+    "miles": 119538,
+    "airports": 27,
+    "countries": 10
   },
   "years": [
     "2024",
@@ -34,7 +34,11 @@
     },
     {
       "name": "Swiss",
-      "count": 2
+      "count": 3
+    },
+    {
+      "name": "Condor",
+      "count": 3
     },
     {
       "name": "Lufthansa",
@@ -45,7 +49,11 @@
       "count": 2
     },
     {
-      "name": "Aer Lingus",
+      "name": "LEVEL",
+      "count": 2
+    },
+    {
+      "name": "TAP",
       "count": 2
     },
     {
@@ -60,7 +68,7 @@
       "country": "US",
       "lat": 42.3656,
       "lng": -71.0096,
-      "visits": 45
+      "visits": 48
     },
     {
       "code": "DEN",
@@ -93,6 +101,14 @@
       "lat": 32.7338,
       "lng": -117.1933,
       "visits": 6
+    },
+    {
+      "code": "ZRH",
+      "name": "Zurich",
+      "country": "CH",
+      "lat": 47.4647,
+      "lng": 8.5492,
+      "visits": 4
     },
     {
       "code": "RSW",
@@ -135,12 +151,20 @@
       "visits": 4
     },
     {
-      "code": "ZRH",
-      "name": "Zurich",
-      "country": "CH",
-      "lat": 47.4647,
-      "lng": 8.5492,
-      "visits": 2
+      "code": "FRA",
+      "name": "Frankfurt",
+      "country": "DE",
+      "lat": 50.0379,
+      "lng": 8.5622,
+      "visits": 4
+    },
+    {
+      "code": "BCN",
+      "name": "Barcelona",
+      "country": "ES",
+      "lat": 41.2974,
+      "lng": 2.0833,
+      "visits": 3
     },
     {
       "code": "MUC",
@@ -199,11 +223,11 @@
       "visits": 2
     },
     {
-      "code": "DUB",
-      "name": "Dublin",
-      "country": "IE",
-      "lat": 53.4264,
-      "lng": -6.2499,
+      "code": "LIS",
+      "name": "Lisbon",
+      "country": "PT",
+      "lat": 38.7742,
+      "lng": -9.1342,
       "visits": 2
     },
     {
@@ -212,14 +236,6 @@
       "country": "ES",
       "lat": 39.4893,
       "lng": -0.4816,
-      "visits": 1
-    },
-    {
-      "code": "BCN",
-      "name": "Barcelona",
-      "country": "ES",
-      "lat": 41.2974,
-      "lng": 2.0833,
       "visits": 1
     },
     {
@@ -244,6 +260,14 @@
       "country": "US",
       "lat": 33.4342,
       "lng": -112.0116,
+      "visits": 1
+    },
+    {
+      "code": "PRG",
+      "name": "Prague",
+      "country": "CZ",
+      "lat": 50.1008,
+      "lng": 14.26,
       "visits": 1
     },
     {
@@ -721,20 +745,68 @@
       "miles": 2582
     },
     {
-      "date": "2026-09-25",
+      "date": "2026-08-30",
       "year": "2026",
       "from": "BOS",
-      "to": "DUB",
-      "airline": "Aer Lingus",
-      "miles": 2986
+      "to": "FRA",
+      "airline": "Condor",
+      "miles": 3659
     },
     {
-      "date": "2026-09-26",
+      "date": "2026-08-31",
       "year": "2026",
-      "from": "DUB",
-      "to": "BER",
-      "airline": "Aer Lingus",
-      "miles": 818
+      "from": "FRA",
+      "to": "ZRH",
+      "airline": "Condor",
+      "miles": 178
+    },
+    {
+      "date": "2026-09-07",
+      "year": "2026",
+      "from": "FRA",
+      "to": "BOS",
+      "airline": "Condor",
+      "miles": 3659
+    },
+    {
+      "date": "2026-09-07",
+      "year": "2026",
+      "from": "ZRH",
+      "to": "FRA",
+      "airline": "Swiss",
+      "miles": 178
+    },
+    {
+      "date": "2026-09-20",
+      "year": "2026",
+      "from": "BOS",
+      "to": "BCN",
+      "airline": "LEVEL",
+      "miles": 3640
+    },
+    {
+      "date": "2026-09-22",
+      "year": "2026",
+      "from": "BCN",
+      "to": "PRG",
+      "airline": "LEVEL",
+      "miles": 844
+    },
+    {
+      "date": "2026-09-28",
+      "year": "2026",
+      "from": "BER",
+      "to": "LIS",
+      "airline": "TAP",
+      "miles": 1432
+    },
+    {
+      "date": "2026-09-28",
+      "year": "2026",
+      "from": "LIS",
+      "to": "BOS",
+      "airline": "TAP",
+      "miles": 3184
     }
   ]
 }
