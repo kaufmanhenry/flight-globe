@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-22T15:49:51.727Z",
+  "generatedAt": "2026-10-22T16:05:18.899Z",
   "stats": {
     "flights": 66,
     "miles": 119538,
@@ -277,6 +277,22 @@
       "lat": 52.3667,
       "lng": 13.5033,
       "visits": 1
+    },
+    {
+      "code": "ATL",
+      "name": "Atlanta",
+      "country": "US",
+      "lat": 33.6407,
+      "lng": -84.4277,
+      "visits": 0
+    },
+    {
+      "code": "MAD",
+      "name": "Madrid",
+      "country": "ES",
+      "lat": 40.4983,
+      "lng": -3.5676,
+      "visits": 0
     }
   ],
   "flights": [
@@ -627,18 +643,18 @@
     {
       "date": "2025-12-29",
       "year": "2025",
-      "from": "MIA",
-      "to": "BOS",
-      "airline": "American",
-      "miles": 1258
-    },
-    {
-      "date": "2025-12-29",
-      "year": "2025",
       "from": "SCL",
       "to": "MIA",
       "airline": "American",
       "miles": 4127
+    },
+    {
+      "date": "2025-12-29",
+      "year": "2025",
+      "from": "MIA",
+      "to": "BOS",
+      "airline": "American",
+      "miles": 1258
     },
     {
       "date": "2026-02-24",
@@ -715,18 +731,18 @@
     {
       "date": "2026-05-11",
       "year": "2026",
-      "from": "AMS",
-      "to": "BOS",
-      "airline": "Delta",
-      "miles": 3440
-    },
-    {
-      "date": "2026-05-11",
-      "year": "2026",
       "from": "ORK",
       "to": "AMS",
       "airline": "Delta",
       "miles": 570
+    },
+    {
+      "date": "2026-05-11",
+      "year": "2026",
+      "from": "AMS",
+      "to": "BOS",
+      "airline": "Delta",
+      "miles": 3440
     },
     {
       "date": "2026-05-15",
@@ -763,18 +779,18 @@
     {
       "date": "2026-09-07",
       "year": "2026",
-      "from": "FRA",
-      "to": "BOS",
-      "airline": "Condor",
-      "miles": 3659
-    },
-    {
-      "date": "2026-09-07",
-      "year": "2026",
       "from": "ZRH",
       "to": "FRA",
       "airline": "Swiss",
       "miles": 178
+    },
+    {
+      "date": "2026-09-07",
+      "year": "2026",
+      "from": "FRA",
+      "to": "BOS",
+      "airline": "Condor",
+      "miles": 3659
     },
     {
       "date": "2026-09-20",

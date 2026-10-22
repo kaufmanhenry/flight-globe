@@ -5,7 +5,8 @@ logged flight as an airline-colored arc. Live at **https://flights.kaufman.io**.
 
 - Year + airline filters, with airline logo chips in the legend
 - Click or hover an arc for route details; click an airport for its visits
-- Insights panel: flights by year, top routes, busiest airports, longest flights
+- Upcoming flights as dashed arcs (toggle), with hollow rings for airports not yet visited
+- Insights panel: flights by year, top routes, busiest airports, longest flight, upcoming
 - Drag to spin, scroll / pinch to zoom, pause auto-rotation
 - Mobile layout with filters in a bottom sheet
 
@@ -20,9 +21,17 @@ npm run data       # node ~/Projects/obsidian-tools/flights-globe-data.js
 
 It reads `50_Resources/Travel/Flights/*.md` (one note per leg), joins each IATA
 code to a lat/lng (the `AIRPORTS` table lives in the generator), and emits
-airports + flight arcs + filter meta. Notes with `status: cancelled` (booked but
-never flown) are skipped. A new airport prints a warning until it is added to
-`AIRPORTS`.
+airports + flight arcs + filter meta. A new airport prints a warning until it is
+added to `AIRPORTS`. The optional `status` field in a note's frontmatter:
+
+| `status`    | Meaning                 | On the globe                                               |
+| ----------- | ----------------------- | ---------------------------------------------------------- |
+| *(none)*    | Flown                   | Solid arc; counts in every stat                            |
+| `planned`   | Upcoming, maybe unbooked | Dashed, dimmer arc (Upcoming toggle); excluded from stats |
+| `cancelled` | Booked but never flown  | Skipped                                                    |
+
+After a planned flight is flown, delete its `status` line. The generator warns
+about any `planned` note whose date has passed.
 
 A new airline gets a hashed color automatically; for a brand color and logo, add
 it to `AIRLINE_COLORS` / `AIRLINE_IATA` in `src/main.js` and drop the logo at
