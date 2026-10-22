@@ -6,6 +6,20 @@
   --line: rgba(255, 255, 255, 0.08);
   --chip: rgba(255, 255, 255, 0.06);
   --chip-on: rgba(255, 255, 255, 0.16);
+  /* Globe placement. These CSS defaults approximate layoutGlobe() in main.js so
+     the first paint (before JS) is already in place; JS then sets exact values.
+     Desktop: centered left of the 210px panel column (+28px margin, 16px gap). */
+  --globe-x: calc((100vw - 254px) / 2);
+  --globe-y: 50vh;
+  --globe-size: min(calc((100vw - 254px) * 0.86), 86vh, 780px);
+}
+@media (max-width: 640px) {
+  /* Phones: between the HUD (~125px) and the Filters button (~70px). */
+  :root {
+    --globe-x: 50vw;
+    --globe-y: calc(50vh + 27px);
+    --globe-size: min(100vw, calc(100vh - 195px));
+  }
 }
 
 * { box-sizing: border-box; }
@@ -16,7 +30,8 @@ html, body {
   /* Solid color (not just the gradient) so iOS Safari tints its toolbars dark
      instead of white; the gradient sits on top. */
   background-color: var(--bg);
-  background-image: radial-gradient(1200px 800px at 50% 30%, var(--bg2), var(--bg));
+  /* Glow follows the globe (--globe-x/y are set by layoutGlobe in main.js). */
+  background-image: radial-gradient(1200px 800px at var(--globe-x, 50%) var(--globe-y, 30%), var(--bg2), var(--bg));
   color: var(--fg);
   font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -40,6 +55,7 @@ html, body {
   letter-spacing: -0.01em;
 }
 .stats {
+  min-height: 1.5em; /* hold the line while data loads */
   margin: 6px 0 0;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -51,18 +67,48 @@ html, body {
   position: absolute;
   inset: 0;
   overflow: hidden; /* clip the zoomed-up canvas at the screen edge, not a box */
+  /* Intro: fade + settle in from slightly small. Ends at transform: none so the
+     fixed-position tooltip inside isn't re-anchored to this box. */
+  opacity: 0;
+  transform: scale(0.9);
+  transform-origin: var(--globe-x, 50%) var(--globe-y, 50%);
+  transition: opacity 1.2s ease, transform 2.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
+#app.globe-on #globe-wrap { opacity: 1; transform: none; }
+/* Instant silhouette (pure CSS, first paint) so the page is never empty while
+   WebGL spins up; it hands off to the real globe as that fades in. The sphere
+   is 0.8 of the canvas width in cobe. */
+#app::before {
+  content: '';
+  position: absolute;
+  left: var(--globe-x, 50%);
+  top: var(--globe-y, 50%);
+  width: calc(var(--globe-size, min(86vh, 86vw, 720px)) * 0.8);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, rgba(8, 11, 20, 0.95) 62%, rgba(70, 100, 170, 0.28) 100%);
+  box-shadow: 0 0 0 1px rgba(140, 170, 235, 0.16), 0 0 70px rgba(70, 100, 180, 0.25);
+  animation: globe-breathe 1.6s ease-in-out infinite alternate;
+  transition: opacity 1s ease;
+  pointer-events: none;
+}
+/* Hold the silhouette until the globe is mostly faded in, so they cross over
+   instead of both being faint at once. */
+#app.globe-on::before { opacity: 0; animation: none; transition: opacity 0.8s ease 0.7s; }
+@keyframes globe-breathe { from { opacity: 0.45; } to { opacity: 1; } }
 /* Modest square canvas (fast, round). Zoom is a CSS transform on the canvas,
    so the WebGL buffer stays small and clipping happens at the screen edge. */
 #globe,
 #planned-arcs {
   position: absolute;
-  top: 50%;
-  left: 50%;
+  /* Centered in the free space beside the HUD/panels (set by layoutGlobe). */
+  top: var(--globe-y, 50%);
+  left: var(--globe-x, 50%);
   transform: translate(-50%, -50%) scale(1);
   transform-origin: center;
-  width: min(86vh, 86vw, 720px);
-  height: min(86vh, 86vw, 720px);
+  width: var(--globe-size, min(86vh, 86vw, 720px));
+  height: var(--globe-size, min(86vh, 86vw, 720px));
   cursor: grab;
   touch-action: none;
   will-change: transform;
@@ -158,6 +204,33 @@ html, body {
 }
 
 .hud-btns { display: flex; gap: 8px; margin-top: 12px; }
+
+/* Load-in: chrome waits for the data, then fades up as the arcs land. */
+.stats,
+.hud-btns,
+#controls,
+#filters-toggle {
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+.stats,
+.hud-btns { transform: translateY(4px); transition: opacity 0.7s ease, transform 0.7s ease; }
+#app.ready .stats,
+#app.ready .hud-btns,
+#app.ready #controls,
+#app.ready #filters-toggle { opacity: 1; }
+#app.ready .stats,
+#app.ready .hud-btns { transform: none; }
+#app:not(.ready) .hud-btn,
+#app:not(.ready) #controls,
+#app:not(.ready) #filters-toggle { pointer-events: none; }
+#app.ready .hud-btns { transition-delay: 0.12s; }
+#app.ready #controls { transition-delay: 0.25s; }
+#app.ready #filters-toggle { transition-delay: 0.25s; }
+@media (prefers-reduced-motion: reduce) {
+  #globe-wrap { transform: none; transition: opacity 0.4s ease; }
+  .stats, .hud-btns { transform: none; }
+}
 .hud-btn {
   pointer-events: auto;
   background: var(--chip);

@@ -52,6 +52,8 @@ const rgbCss = ([r, g, b], a = 1) =>
 const shortDate = (d) => new Date(`${d}T12:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
 // ─── DOM ─────────────────────────────────────────────────────────────────────
+const appEl = document.getElementById('app');
+const hudEl = document.getElementById('hud');
 const canvas = document.getElementById('globe');
 const statsEl = document.getElementById('stats');
 const yearsEl = document.getElementById('years');
@@ -77,6 +79,10 @@ const state = { year: 'all', airlines: new Set(), planned: true };
 let globe = null;
 let phi = 0;
 let theta = 0.25;
+let spinVel = 0; // eased auto-rotation speed (rad/frame)
+const SPIN_SPEED = 0.0032;
+let spinHoldUntil = 0; // auto-rotation waits until this time (after the intro / a drag)
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const THETA_MAX = 1.4; // clamp vertical pan so the poles don't flip
 let zoom = 1; // CSS-transform zoom on the canvas (not cobe scale)
 const ZOOM_MIN = 0.8;
@@ -146,15 +152,101 @@ function visible(p) {
   return p.front || x * x + y * y > 0.64;
 }
 
+// Home view: Boston centered left-right (phi = 3π/2 − lng puts a longitude at
+// the front), sitting a little above center so Europe and South America fit.
+const HOME = { phi: 1.5 * Math.PI - -71.0096 * DEG, theta: 0.6 };
+
+// ─── Intro ───────────────────────────────────────────────────────────────────
+// The globe mounts before the data arrives and spins in to Boston; arcs, stats
+// and panels are revealed as it settles (see revealIfReady).
+let intro = null; // { t0, dur, from: [phi, theta] } while the spin-in runs
+const REVEAL_AT = 0.4; // fraction of the intro after which the arcs may land
+let revealed = false;
+let pendingScene = null; // { markers, arcs } held until the reveal
+let pendingStats = null;
+let statsDirty = false; // a filter change mid count-up wins over the animation
+
+function startIntro() {
+  if (reducedMotion) {
+    ({ phi, theta } = HOME);
+    return;
+  }
+  intro = { t0: performance.now(), dur: 3000, from: [HOME.phi - 2.6, 0.05] };
+  [phi, theta] = intro.from;
+}
+
+function stepIntro(now) {
+  if (!intro) return 1;
+  const k = Math.min(1, (now - intro.t0) / intro.dur);
+  const e = 1 - (1 - k) ** 4; // easeOutQuart: quick spin that settles on Boston
+  phi = intro.from[0] + (HOME.phi - intro.from[0]) * e;
+  theta = intro.from[1] + (HOME.theta - intro.from[1]) * e;
+  if (k === 1) {
+    intro = null;
+    spinHoldUntil = now + 2000; // linger on Boston before auto-rotating
+  }
+  return k;
+}
+
+function applyScene(scene) {
+  if (revealed) globe.update(scene);
+  else pendingScene = scene;
+}
+
+function revealIfReady(introK) {
+  if (revealed || !pendingScene || introK < REVEAL_AT) return;
+  revealed = true;
+  globe.update(pendingScene);
+  pendingScene = null;
+  appEl.classList.add('ready');
+  if (pendingStats) countUpStats(pendingStats);
+}
+
+// ─── Layout ──────────────────────────────────────────────────────────────────
+// Center the globe in the space the chrome leaves free: left of the panels on
+// desktop; between the HUD and the Filters button on phones.
+function layoutGlobe() {
+  const W = window.innerWidth, H = window.innerHeight;
+  let left = 0, right = W, top = 0, bottom = H;
+  const mobile = window.matchMedia('(max-width: 640px)').matches;
+  if (mobile) {
+    top = hudEl.getBoundingClientRect().bottom + 8;
+    bottom = filtersToggle.getBoundingClientRect().top - 8;
+  } else {
+    right = controlsEl.getBoundingClientRect().left - 16;
+  }
+  const size = Math.min(right - left, bottom - top) * (mobile ? 1 : 0.86);
+  const root = document.documentElement.style;
+  root.setProperty('--globe-x', `${(left + right) / 2}px`);
+  root.setProperty('--globe-y', `${(top + bottom) / 2}px`);
+  root.setProperty('--globe-size', `${Math.round(Math.min(size, 780))}px`);
+}
+
 // ─── Init ────────────────────────────────────────────────────────────────────
 async function init() {
-  DATA = await fetch('flights.json').then((r) => r.json());
+  layoutGlobe();
+  window.addEventListener('resize', layoutGlobe);
+  if (window.matchMedia('(max-width: 640px)').matches) setZoom(1.45);
+  startIntro();
+  mountGlobe([], []); // draw the bare globe right away; data fills it in
+  requestAnimationFrame(() => requestAnimationFrame(() => appEl.classList.add('globe-on')));
+  startLoop();
+  setupInteraction();
+
+  try {
+    const res = await fetch('flights.json');
+    if (!res.ok) throw new Error(res.status);
+    DATA = await res.json();
+  } catch {
+    statsEl.textContent = 'Couldn’t load flights.';
+    appEl.classList.add('ready');
+    return;
+  }
   DATA.planned ||= [];
   for (const a of DATA.airports) airportByCode[a.code] = a;
   state.airlines = new Set(DATA.airlines.map((a) => a.name)); // all on
 
   renderControls();
-  setupInteraction();
   insightsBtn.onclick = toggleInsights;
   if (DATA.planned.length) {
     upcomingBtn.hidden = false;
@@ -179,10 +271,6 @@ async function init() {
   filtersToggle.onclick = () => setSheet(!controlsEl.classList.contains('open'));
   sheetBackdrop.onclick = () => setSheet(false);
   rebuild();
-  startLoop();
-  // On phones the square canvas is width-bound, leaving the globe small — start
-  // zoomed in. Users can still pinch from there.
-  if (window.matchMedia('(max-width: 640px)').matches) setZoom(1.45);
 }
 
 // ─── Filtering + scene ───────────────────────────────────────────────────────
@@ -248,7 +336,7 @@ function rebuild() {
   plannedOnlyCodes = [...new Set(planned.flatMap((f) => [f.from, f.to]))].filter((c) => !sceneCodes.includes(c));
   sceneCodes.push(...plannedOnlyCodes);
 
-  mountGlobe(markers, arcs);
+  applyScene({ markers, arcs });
   updateStats(flights, markers.length);
   if (selected) {
     const live =
@@ -447,7 +535,13 @@ function mountGlobe(markers, arcs) {
 
 function startLoop() {
   const frame = () => {
-    if (spinning && pointer === null) phi += 0.0032; // auto-rotate when idle (unless paused)
+    const now = performance.now();
+    const introK = stepIntro(now);
+    revealIfReady(introK);
+    // Auto-rotate when idle (unless paused), easing in/out rather than snapping.
+    const target = !intro && spinning && pointer === null && now > spinHoldUntil ? SPIN_SPEED : 0;
+    spinVel += (target - spinVel) * 0.03;
+    if (!intro) phi += spinVel;
     if (globe) globe.update({ phi, theta, width: canvas.offsetWidth, height: canvas.offsetHeight });
     drawPlanned();
     if (selected) positionTooltip(); // keep the label glued to the dot as it spins
@@ -464,7 +558,7 @@ function drawPlanned() {
   const W = canvas.offsetWidth * dpr;
   if (plannedCanvas.width !== W) plannedCanvas.width = plannedCanvas.height = W;
   pctx.clearRect(0, 0, W, W);
-  if (!scenePlanned.length) return;
+  if (!revealed || !scenePlanned.length) return; // land with the solid arcs
   dashPhase = (dashPhase + 0.35) % 1000;
   pctx.lineCap = 'round';
   pctx.lineWidth = 1.5 * dpr;
@@ -497,6 +591,7 @@ function drawPlanned() {
 
 function setupInteraction() {
   canvas.addEventListener('pointerdown', (e) => {
+    if (intro) { intro = null; spinHoldUntil = performance.now() + 1500; } // a grab ends the intro
     pointer = { x: e.clientX, y: e.clientY };
     dragDist = 0;
     canvas.style.cursor = 'grabbing';
@@ -574,13 +669,43 @@ function setZoom(z) {
 
 // ─── Stats ───────────────────────────────────────────────────────────────────
 function updateStats(flights, airportCount) {
-  const miles = flights.reduce((s, f) => s + f.miles, 0);
   const countries = new Set();
   for (const f of flights) {
     countries.add(airportByCode[f.from].country);
     countries.add(airportByCode[f.to].country);
   }
-  statsEl.textContent = `${flights.length} flights · ${miles.toLocaleString()} mi · ${airportCount} airports · ${countries.size} countries`;
+  const s = {
+    flights: flights.length,
+    miles: flights.reduce((m, f) => m + f.miles, 0),
+    airports: airportCount,
+    countries: countries.size,
+  };
+  if (revealed) {
+    statsDirty = true;
+    renderStats(s);
+  } else pendingStats = s; // counted up at the reveal
+}
+
+function renderStats(s) {
+  statsEl.textContent = `${s.flights} flights · ${s.miles.toLocaleString()} mi · ${s.airports} airports · ${s.countries} countries`;
+}
+
+function countUpStats(s) {
+  if (reducedMotion) return renderStats(s);
+  const t0 = performance.now(), dur = 1400;
+  const step = (now) => {
+    const k = Math.min(1, (now - t0) / dur);
+    const e = 1 - (1 - k) ** 3;
+    renderStats({
+      flights: Math.round(s.flights * e),
+      miles: Math.round(s.miles * e),
+      airports: Math.round(s.airports * e),
+      countries: Math.round(s.countries * e),
+    });
+    if (k < 1 && !statsDirty) requestAnimationFrame(step);
+  };
+  statsDirty = false;
+  requestAnimationFrame(step);
 }
 
 // ─── Controls ────────────────────────────────────────────────────────────────
