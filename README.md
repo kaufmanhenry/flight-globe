@@ -6,6 +6,8 @@ logged flight as an airline-colored arc. Live at **https://flights.kaufman.io**.
 - Opens with a spin-in that settles on Boston (home, marked with a gold halo)
 - Color by **Most flown** (default), **Year** or **Airline**: one arc per route; the
   first two use a single sky-blue ramp where brighter = more / more recent
+- Atmosphere glow, a drifting starfield, and light pulses travelling along each
+  route (more for busier routes; off under reduced motion)
 - Year + airline filters, with airline logo chips in the legend
 - Click or hover an arc for route details; click an airport for its visits
 - Upcoming flights as dashed arcs (toggle), with hollow rings for airports not yet visited

@@ -75,6 +75,43 @@ html, body {
   transition: opacity 1.2s ease, transform 2.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 #app.globe-on #globe-wrap { opacity: 1; transform: none; }
+
+/* Atmosphere: a soft blue rim just outside the sphere (radius 0.4 × canvas),
+   behind the canvas, scaled with the canvas zoom. closest-side makes the
+   percentages relative to this box's radius (0.59 × canvas): the sphere edge
+   sits at 0.4 / 0.59 ≈ 68%. */
+#globe-wrap::before {
+  content: '';
+  position: absolute;
+  left: var(--globe-x, 50%);
+  top: var(--globe-y, 50%);
+  width: calc(var(--globe-size, min(86vh, 86vw, 720px)) * 1.18);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) scale(var(--zoom, 1));
+  border-radius: 50%;
+  background: radial-gradient(
+    circle closest-side,
+    transparent 0 64%,
+    rgba(110, 165, 255, 0.2) 68.5%,
+    rgba(70, 120, 235, 0.08) 78%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+/* Starfield: a tiled canvas texture (main.js) on an oversized layer that
+   drifts with the globe's rotation via transform only (no repaints). */
+#stars {
+  position: absolute;
+  inset: -600px;
+  background-repeat: repeat;
+  background-size: 600px 600px;
+  opacity: 0;
+  transition: opacity 2s ease;
+  will-change: transform;
+  pointer-events: none;
+}
+#app.globe-on #stars { opacity: 1; }
 /* Instant silhouette (pure CSS, first paint) so the page is never empty while
    WebGL spins up; it hands off to the real globe as that fades in. The sphere
    is 0.8 of the canvas width in cobe. */

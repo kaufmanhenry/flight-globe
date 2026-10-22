@@ -78,6 +78,7 @@ const shortDate = (d) => new Date(`${d}T12:00`).toLocaleDateString('en-US', { mo
 
 // ─── DOM ─────────────────────────────────────────────────────────────────────
 const appEl = document.getElementById('app');
+const starsEl = document.getElementById('stars');
 const colorModesEl = document.getElementById('color-modes');
 const colorKeyEl = document.getElementById('color-key');
 const hudEl = document.getElementById('hud');
@@ -229,6 +230,29 @@ function revealIfReady(introK) {
   if (pendingStats) countUpStats(pendingStats);
 }
 
+// ─── Starfield ───────────────────────────────────────────────────────────────
+// A 600px tile of faint stars, seeded so it's the same on every load.
+function makeStarfield() {
+  const S = 600, dpr = 2;
+  const c = document.createElement('canvas');
+  c.width = c.height = S * dpr;
+  const ctx = c.getContext('2d');
+  let seed = 7;
+  const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 150; i++) {
+    const x = rand() * S, y = rand() * S;
+    const big = rand() < 0.08;
+    const r = big ? 0.9 + rand() * 0.5 : 0.35 + rand() * 0.45;
+    const a = big ? 0.55 + rand() * 0.3 : 0.12 + rand() * 0.4;
+    const tint = rand() < 0.3 ? '190,210,255' : '255,255,255';
+    ctx.fillStyle = `rgba(${tint},${a})`;
+    ctx.beginPath();
+    ctx.arc(x * dpr, y * dpr, r * dpr, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  starsEl.style.backgroundImage = `url(${c.toDataURL()})`;
+}
+
 // ─── Layout ──────────────────────────────────────────────────────────────────
 // Center the globe in the space the chrome leaves free: left of the panels on
 // desktop; between the HUD and the Filters button on phones.
@@ -253,6 +277,7 @@ function layoutGlobe() {
 async function init() {
   layoutGlobe();
   window.addEventListener('resize', layoutGlobe);
+  makeStarfield();
   if (window.matchMedia('(max-width: 640px)').matches) setZoom(1.45);
   startIntro();
   mountGlobe([], []); // draw the bare globe right away; data fills it in
@@ -378,7 +403,20 @@ function rebuild() {
     (routeMap[key] || (routeMap[key] = { from: airportByCode[c1], to: airportByCode[c2], flights: [] })).flights.push(f);
   }
   sceneRoutes = Object.values(routeMap);
-  for (const r of sceneRoutes) r.pts = arcPoints(r.from.lat, r.from.lng, r.to.lat, r.to.lng, 24);
+  for (const r of sceneRoutes) {
+    r.pts = arcPoints(r.from.lat, r.from.lng, r.to.lat, r.to.lng, 24);
+    // Pulse styling: the route's arc color, and which way(s) it was flown.
+    const st = { n: r.flights.length, latest: '', airlines: {} };
+    for (const f of r.flights) {
+      if (f.year > st.latest) st.latest = f.year;
+      st.airlines[f.airline] = (st.airlines[f.airline] || 0) + 1;
+    }
+    r.color = routeColor(st);
+    const out = r.flights.some((f) => f.from === r.from.code);
+    const back = r.flights.some((f) => f.from === r.to.code);
+    r.dir = out && back ? 'both' : out ? 'out' : 'back';
+    r.phase = [...r.from.code + r.to.code].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 997, 0) / 997;
+  }
 
   const planned = filteredPlanned();
   const plannedRoutes = {};
@@ -576,12 +614,12 @@ function mountGlobe(markers, arcs) {
     phi,
     theta,
     dark: 1,
-    diffuse: 1.1,
-    mapSamples: 16000,
-    mapBrightness: 5,
-    baseColor: [0.26, 0.30, 0.40],
+    diffuse: 1.2,
+    mapSamples: 22000, // finer dot grid reads as more detailed land
+    mapBrightness: 6,
+    baseColor: [0.24, 0.29, 0.42], // a touch bluer, to sit in the atmosphere
     markerColor: [1, 0.82, 0.38],
-    glowColor: [0.09, 0.12, 0.20],
+    glowColor: [0.12, 0.18, 0.34], // matches the CSS rim glow
     arcColor: [0.55, 0.70, 1],
     arcWidth: 0.45,
     arcHeight: 0.45,
@@ -600,6 +638,9 @@ function startLoop() {
     const target = !intro && spinning && pointer === null && now > spinHoldUntil ? SPIN_SPEED : 0;
     spinVel += (target - spinVel) * 0.03;
     if (!intro) phi += spinVel;
+    // Stars drift a little with the globe for depth (wrapped to the 600px tile).
+    const sx = (((-phi * 60) % 600) + 600) % 600, sy = (((theta * 40) % 600) + 600) % 600;
+    starsEl.style.transform = `translate3d(${sx}px, ${sy}px, 0)`;
     if (globe) globe.update({ phi, theta, width: canvas.offsetWidth, height: canvas.offsetHeight });
     drawPlanned();
     if (selected) positionTooltip(); // keep the label glued to the dot as it spins
@@ -617,6 +658,7 @@ function drawPlanned() {
   if (plannedCanvas.width !== W) plannedCanvas.width = plannedCanvas.height = W;
   pctx.clearRect(0, 0, W, W);
   if (!revealed) return; // land with the solid arcs
+  drawPulses(W);
   drawHome(W);
   if (!scenePlanned.length) return;
   dashPhase = (dashPhase + 0.35) % 1000;
@@ -647,6 +689,44 @@ function drawPlanned() {
     pctx.arc(p.nx * W, p.ny * W, 0.008 * W, 0, Math.PI * 2);
     pctx.stroke();
   }
+}
+
+// Light pulses travelling along flown arcs: up to 3 per route (busier routes
+// get more), both ways on round trips, fading in/out at the airports. Longer
+// routes take longer to cross. Off under reduced motion.
+function drawPulses(W) {
+  if (reducedMotion) return;
+  const now = performance.now() / 1000;
+  const rad = 0.009 * W;
+  pctx.save();
+  pctx.globalCompositeOperation = 'lighter';
+  for (const r of sceneRoutes) {
+    if (r.planned) continue;
+    const n = Math.min(3, r.flights.length);
+    const period = 2.4 + r.flights[0].miles / 1200; // seconds per crossing
+    const light = r.color.map((v) => v + (1 - v) * 0.6);
+    const last = r.pts.length - 1;
+    for (let i = 0; i < n; i++) {
+      let t = (now / period + r.phase + i / n) % 1;
+      if (r.dir === 'back' || (r.dir === 'both' && i % 2)) t = 1 - t;
+      const x = t * last, j = Math.min(last - 1, Math.floor(x)), f = x - j;
+      const A = r.pts[j], B = r.pts[j + 1];
+      const p = projO([A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f]);
+      if (!visible(p)) continue;
+      const fade = Math.sin(Math.PI * t);
+      const px = p.nx * W, py = p.ny * W;
+      const g = pctx.createRadialGradient(px, py, 0, px, py, rad);
+      g.addColorStop(0, rgbCss(light, fade));
+      g.addColorStop(0.25, rgbCss(light, 0.7 * fade));
+      g.addColorStop(0.5, rgbCss(r.color, 0.3 * fade));
+      g.addColorStop(1, rgbCss(r.color, 0));
+      pctx.fillStyle = g;
+      pctx.beginPath();
+      pctx.arc(px, py, rad, 0, Math.PI * 2);
+      pctx.fill();
+    }
+  }
+  pctx.restore();
 }
 
 // Home base: a soft gold halo breathing around Boston, so the hub reads as
@@ -747,6 +827,7 @@ function setupInteraction() {
 function setZoom(z) {
   zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z));
   canvas.style.transform = plannedCanvas.style.transform = `translate(-50%, -50%) scale(${zoom})`;
+  document.documentElement.style.setProperty('--zoom', zoom); // atmosphere follows
 }
 
 // ─── Stats ───────────────────────────────────────────────────────────────────
