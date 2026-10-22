@@ -14,7 +14,7 @@ const AIRLINE_COLORS = {
   'Sky Airline': [0.50, 0.22, 0.68], // Sky purple
   'Condor':      [0.96, 0.52, 0.08], // Condor sunshine (shifted orange vs Lufthansa)
   'TAP':         [0.36, 0.72, 0.18], // TAP green
-  'LEVEL':       [0.00, 0.67, 0.86], // LEVEL sky blue
+  'LEVEL':       [0.45, 0.82, 0.98], // LEVEL sky blue, lightened: the brand blue sat ΔE 8.5 from American's
   'Unknown':     [0.55, 0.58, 0.64],
 };
 
@@ -89,7 +89,9 @@ const yearsEl = document.getElementById('years');
 const airlinesEl = document.getElementById('airlines');
 const insightsBtn = document.getElementById('insights-toggle');
 const insightsEl = document.getElementById('insights');
-let insightsOpen = false;
+const listBtn = document.getElementById('list-toggle');
+const listEl = document.getElementById('flight-list');
+let openPanel = null; // 'insights' | 'list' | null: one side panel at a time
 const spinBtn = document.getElementById('spin-toggle');
 let spinning = true; // auto-rotation on/off
 const upcomingBtn = document.getElementById('upcoming-toggle');
@@ -347,7 +349,12 @@ async function init() {
   }
 
   renderControls();
-  insightsBtn.onclick = toggleInsights;
+  insightsBtn.onclick = () => togglePanel('insights');
+  listBtn.onclick = () => togglePanel('list');
+  listEl.addEventListener('click', onListClick);
+  listEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.matches('tr[data-from]')) onListClick(e);
+  });
   if (DATA.planned.length) {
     upcomingBtn.hidden = false;
     upcomingBtn.textContent = `Upcoming · ${DATA.planned.length}`;
@@ -359,7 +366,8 @@ async function init() {
   }
   spinBtn.onclick = () => {
     spinning = !spinning;
-    spinBtn.textContent = spinning ? '⏸ Pause' : '▶ Play';
+    spinBtn.textContent = spinning ? '⏸' : '▶';
+    spinBtn.title = spinBtn.ariaLabel = spinning ? 'Pause rotation' : 'Resume rotation';
     spinBtn.classList.toggle('on', !spinning);
   };
   // Mobile filters bottom-sheet
@@ -484,16 +492,89 @@ function rebuild() {
         : sceneCodes.includes(selected.from.code) && sceneCodes.includes(selected.to.code);
     if (!live) clearSelection();
   }
-  if (insightsOpen) renderInsights();
+  if (openPanel === 'insights') renderInsights();
+  if (openPanel === 'list') renderFlightList();
 }
 
 // ─── Insights panel ──────────────────────────────────────────────────────────
-function toggleInsights() {
-  insightsOpen = !insightsOpen;
-  insightsBtn.classList.toggle('on', insightsOpen);
-  insightsBtn.textContent = insightsOpen ? 'Insights ▴' : 'Insights ▾';
-  insightsEl.hidden = !insightsOpen;
-  if (insightsOpen) renderInsights();
+function togglePanel(name) {
+  openPanel = openPanel === name ? null : name;
+  // Sit just below the HUD as it is now (its height varies with the subline).
+  const top = `${Math.round(hudEl.getBoundingClientRect().bottom + 10)}px`;
+  for (const el of [insightsEl, listEl]) el.style.setProperty('--panel-top', top);
+  for (const [btn, el, key, label] of [
+    [insightsBtn, insightsEl, 'insights', 'Insights'],
+    [listBtn, listEl, 'list', 'Flights'],
+  ]) {
+    const on = openPanel === key;
+    btn.classList.toggle('on', on);
+    btn.textContent = `${label} ${on ? '▴' : '▾'}`;
+    btn.setAttribute('aria-expanded', on);
+    el.hidden = !on;
+  }
+  if (openPanel === 'insights') renderInsights();
+  if (openPanel === 'list') renderFlightList();
+}
+
+// ─── Flight list ─────────────────────────────────────────────────────────────
+// Every flight in the current filter as a sortable table (upcoming first);
+// a row flies to its route. Doubles as the non-visual view of the globe.
+const LIST_COLS = [
+  { key: 'date', label: 'Date', dir: -1 },
+  { key: 'route', label: 'Route', dir: 1 },
+  { key: 'airline', label: 'Airline', dir: 1 },
+  { key: 'miles', label: 'Mi', dir: -1 },
+];
+let listSort = { key: 'date', dir: -1 };
+const listDate = (d) => {
+  const t = new Date(`${d}T12:00`);
+  return `${t.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} ’${d.slice(2, 4)}`;
+};
+
+function renderFlightList() {
+  const byDate = (a, b) => a.date.localeCompare(b.date);
+  const cmp = {
+    date: byDate,
+    route: (a, b) => `${a.from}${a.to}`.localeCompare(`${b.from}${b.to}`) || byDate(a, b),
+    airline: (a, b) => a.airline.localeCompare(b.airline) || byDate(a, b),
+    miles: (a, b) => a.miles - b.miles || byDate(a, b),
+  }[listSort.key];
+  const flights = [...filteredFlights()].sort((a, b) => listSort.dir * cmp(a, b));
+  const planned = filteredPlanned();
+  const row = (f, up) =>
+    `<tr tabindex="0" data-from="${f.from}" data-to="${f.to}"${up ? ' data-planned class="fl-up"' : ''}>` +
+    `<td>${listDate(f.date)}</td><td>${f.from}→${f.to}</td><td class="fl-air">${f.airline}</td>` +
+    `<td class="num">${f.miles.toLocaleString()}</td></tr>`;
+  const head = LIST_COLS.map((c) => {
+    const on = listSort.key === c.key;
+    const sort = on ? (listSort.dir > 0 ? 'ascending' : 'descending') : 'none';
+    return `<th scope="col" aria-sort="${sort}"${c.key === 'miles' ? ' class="num"' : ''}><button type="button" data-sort="${c.key}">${c.label}${on ? (listSort.dir > 0 ? ' ↑' : ' ↓') : ''}</button></th>`;
+  }).join('');
+  listEl.innerHTML =
+    `<table class="fl"><caption>${flights.length} flight${flights.length !== 1 ? 's' : ''}` +
+    (planned.length ? ` · ${planned.length} upcoming` : '') +
+    `</caption><thead><tr>${head}</tr></thead>` +
+    (planned.length
+      ? `<tbody><tr class="fl-group"><th colspan="4" scope="rowgroup">Upcoming</th></tr>${planned.map((f) => row(f, true)).join('')}</tbody>`
+      : '') +
+    `<tbody>${planned.length ? '<tr class="fl-group"><th colspan="4" scope="rowgroup">Flown</th></tr>' : ''}${flights.map((f) => row(f, false)).join('')}</tbody></table>`;
+}
+
+function onListClick(e) {
+  const sortBtn = e.target.closest('button[data-sort]');
+  if (sortBtn) {
+    const col = LIST_COLS.find((c) => c.key === sortBtn.dataset.sort);
+    listSort = listSort.key === col.key ? { key: col.key, dir: -listSort.dir } : { key: col.key, dir: col.dir };
+    renderFlightList();
+    listEl.querySelector(`button[data-sort="${col.key}"]`).focus();
+    return;
+  }
+  const tr = e.target.closest('tr[data-from]');
+  if (!tr) return;
+  const key = [tr.dataset.from, tr.dataset.to].sort().join('|');
+  const planned = tr.hasAttribute('data-planned');
+  const r = sceneRoutes.find((x) => !!x.planned === planned && [x.from.code, x.to.code].sort().join('|') === key);
+  if (r) selectRoute(r);
 }
 
 function renderInsights() {
@@ -681,8 +762,18 @@ function positionTooltip() {
       : project(selected.lat, selected.lng);
   if (!p || !p.front) { tooltip.style.opacity = '0'; return; } // behind the globe
   const rect = canvas.getBoundingClientRect();
-  tooltip.style.left = `${rect.left + p.nx * rect.width}px`;
+  const x = rect.left + p.nx * rect.width;
   tooltip.style.top = `${rect.top + p.ny * rect.height}px`;
+  // Keep the card clear of an open side panel, the right-hand controls and the
+  // screen edges; its arrow keeps pointing at the arc/dot.
+  const half = tooltip.offsetWidth / 2;
+  let lo = 12, hi = window.innerWidth - 12;
+  const panel = openPanel === 'insights' ? insightsEl : openPanel === 'list' ? listEl : null;
+  if (panel) lo = Math.max(lo, panel.getBoundingClientRect().right + 12);
+  if (!window.matchMedia('(max-width: 640px)').matches) hi = Math.min(hi, controlsEl.getBoundingClientRect().left - 12);
+  const cx = Math.min(Math.max(x, lo + half), hi - half);
+  tooltip.style.left = `${cx}px`;
+  tooltip.style.setProperty('--arrow-dx', `${Math.max(14 - half, Math.min(half - 14, x - cx))}px`);
   tooltip.style.opacity = '1';
 }
 
@@ -780,8 +871,8 @@ function drawPlanned() {
 
 // ─── Share image (#og) ───────────────────────────────────────────────────────
 // Open /#og: once the intro settles on Boston and the stats finish counting,
-// the live globe is composed with the headline into a 1200×630 PNG and a
-// Download button appears. Save it as public/og.png and redeploy.
+// the live globe is composed with the headline into a 1200×630 JPEG and a
+// Download button appears. Save it as public/og.jpg and redeploy.
 const OG = location.hash === '#og';
 // Switching to #og on an open page is only a hash change; reload so it applies.
 window.addEventListener('hashchange', () => location.hash === '#og' && location.reload());
@@ -841,12 +932,12 @@ function composeOg() {
   ctx.font = '500 20px Inter';
   ctx.fillText('flights.kaufman.io', x, H - 60);
 
-  const url = c.toDataURL('image/png');
+  const url = c.toDataURL('image/jpeg', 0.88); // ~1/5 the size of a PNG
   window.__og = url;
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'og.png';
-  a.textContent = 'Download og.png';
+  a.download = 'og.jpg';
+  a.textContent = 'Download og.jpg';
   a.className = 'og-dl';
   document.body.appendChild(a);
 }

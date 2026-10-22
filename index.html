@@ -6,12 +6,12 @@
     <meta name="theme-color" content="#06080f" />
     <title>Flight Globe</title>
     <meta name="description" content="Every flight we’ve taken, as arcs on a globe." />
-    <!-- Share preview. Regenerate public/og.png by opening /#og (see README). -->
+    <!-- Share preview. Regenerate public/og.jpg by opening /#og (see README). -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://flights.kaufman.io/" />
     <meta property="og:title" content="Flight Globe" />
     <meta property="og:description" content="Every flight we’ve taken, as arcs on a globe." />
-    <meta property="og:image" content="https://flights.kaufman.io/og.png" />
+    <meta property="og:image" content="https://flights.kaufman.io/og.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -31,12 +31,14 @@
         <p class="hero"><span id="hero-miles"></span><span class="hero-unit">miles</span></p>
         <p id="stats" class="stats"></p>
         <div class="hud-btns">
-          <button id="insights-toggle" class="hud-btn" type="button">Insights ▾</button>
-          <button id="spin-toggle" class="hud-btn" type="button">⏸ Pause</button>
+          <button id="insights-toggle" class="hud-btn" type="button" aria-expanded="false">Insights ▾</button>
+          <button id="list-toggle" class="hud-btn" type="button" aria-expanded="false">Flights ▾</button>
+          <button id="spin-toggle" class="hud-btn icon" type="button" aria-label="Pause rotation" title="Pause rotation">⏸</button>
           <button id="upcoming-toggle" class="hud-btn on" type="button" hidden>Upcoming</button>
         </div>
       </header>
-      <aside id="insights" hidden></aside>
+      <aside id="insights" class="side-panel" hidden></aside>
+      <aside id="flight-list" class="side-panel" hidden></aside>
 
       <div id="globe-wrap">
         <canvas id="globe"></canvas>

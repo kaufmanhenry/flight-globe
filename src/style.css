@@ -352,16 +352,24 @@ html, body {
   transition: background 0.15s, border-color 0.15s;
 }
 .hud-btn:hover { border-color: rgba(255, 255, 255, 0.3); }
+.hud-btn.icon { padding: 5px 10px; }
 .hud-btn.on { background: var(--chip-on); border-color: rgba(255, 255, 255, 0.4); }
 
-#insights {
+/* Side panels (Insights, Flights): below the HUD, scrolling inside rather
+   than running off the bottom of the window. */
+.side-panel {
+  --panel-top: 178px;
   position: absolute;
-  top: 178px; /* below the HUD */
+  top: var(--panel-top);
   left: 32px;
   z-index: 3;
   width: 280px;
-  max-height: calc(100vh - 150px);
+  max-height: calc(100vh - var(--panel-top) - 24px);
+  max-height: calc(100dvh - var(--panel-top) - 24px);
   overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
   background: rgba(10, 14, 24, 0.7);
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -403,6 +411,48 @@ html, body {
 .hm-0 { background: rgba(255, 255, 255, 0.05); }
 .hm-v { color: var(--muted); text-align: right; }
 
+/* Flight list table. */
+.fl { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.fl caption {
+  text-align: left;
+  padding-bottom: 8px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.fl th { text-align: left; font-weight: 500; padding: 0 0 4px; }
+.fl thead th { position: sticky; top: -16px; background: rgba(12, 16, 26, 0.96); padding-top: 4px; }
+.fl th button {
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.fl th button:hover,
+.fl th[aria-sort='ascending'] button,
+.fl th[aria-sort='descending'] button { color: var(--fg); }
+.fl td { padding: 4px 0; border-top: 1px solid var(--line); white-space: nowrap; }
+.fl td + td, .fl th + th { padding-left: 8px; }
+.fl .num { text-align: right; }
+.fl .fl-air { max-width: 72px; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+.fl tr[data-from] { cursor: pointer; }
+.fl tr[data-from]:hover td,
+.fl tr[data-from]:focus-visible td { background: rgba(255, 255, 255, 0.05); }
+.fl tr[data-from]:focus-visible { outline: none; }
+.fl .fl-up td:nth-child(2) { color: #d3f4ff; } /* the ramp's brightest step, as on the globe */
+.fl .fl-group th {
+  padding: 10px 0 4px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
 /* #og capture mode: the download button for the composed share image. */
 .og-dl {
   position: fixed;
@@ -436,7 +486,7 @@ html, body {
 #airport-info::after {
   content: '';
   position: absolute;
-  left: 50%;
+  left: calc(50% + var(--arrow-dx, 0px));
   bottom: -5px;
   width: 9px;
   height: 9px;
@@ -488,7 +538,14 @@ html, body {
   .hero { font-size: 40px; }
   .st-around { display: block; }
   .st-sep { display: none; }
-  #insights { top: 150px; }
+  /* Phones: clear the floating Filters button at the bottom too. */
+  .side-panel {
+    --panel-top: 150px;
+    left: 16px;
+    width: min(300px, calc(100vw - 32px));
+    max-height: calc(100vh - var(--panel-top) - 90px);
+    max-height: calc(100dvh - var(--panel-top) - 90px);
+  }
   .legend { grid-template-columns: repeat(4, 1fr); }
 
   /* Filters become a bottom sheet, hidden until "Filters" is tapped */

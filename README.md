@@ -13,6 +13,7 @@ logged flight as an airline-colored arc. Live at **https://flights.kaufman.io**.
 - Click or hover an arc for route details; click an airport for its visits
 - Upcoming flights as dashed arcs (toggle), with hollow rings for airports not yet visited
 - Click a route or airport: the camera flies to it and a card lists the flights
+- Flights panel: every flight as a sortable table (upcoming first); a row flies to its route
 - Insights panel: month-by-year heatmap, top routes, busiest airports, longest flight, upcoming
 - Drag to spin, scroll / pinch to zoom, pause auto-rotation
 - Mobile layout with filters in a bottom sheet
@@ -57,12 +58,12 @@ Requires a browser with WebGL (any real browser; headless Chromium has it disabl
 
 ## Share image
 
-`public/og.png` (1200×630) is the link preview. It's composed from the live
+`public/og.jpg` (1200×630) is the link preview. It's composed from the live
 globe, so regenerate it when the numbers change noticeably:
 
 1. `npm run dev` and open `http://localhost:5173/#og` in a real browser.
-2. Wait for the intro to settle; a **Download og.png** button appears.
-3. Save it over `public/og.png` and deploy.
+2. Wait for the intro to settle; a **Download og.jpg** button appears.
+3. Save it over `public/og.jpg` and deploy.
 
 ## Deploy
 
