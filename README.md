@@ -8,7 +8,8 @@ logged flight as an airline-colored arc. Live at **https://flights.kaufman.io**.
   first two use a single sky-blue ramp where brighter = more / more recent
 - Atmosphere glow, a drifting starfield, and light pulses travelling along each
   route (more for busier routes; off under reduced motion)
-- Year + airline filters, with airline logo chips in the legend
+- Headline mileage (Instrument Serif) with "× around the Earth"; follows the filters
+- Year + airline filters: segmented year control and a logo-grid airline legend
 - Click or hover an arc for route details; click an airport for its visits
 - Upcoming flights as dashed arcs (toggle), with hollow rings for airports not yet visited
 - Insights panel: flights by year, top routes, busiest airports, longest flight, upcoming

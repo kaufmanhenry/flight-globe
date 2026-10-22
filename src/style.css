@@ -14,11 +14,11 @@
   --globe-size: min(calc((100vw - 254px) * 0.86), 86vh, 780px);
 }
 @media (max-width: 640px) {
-  /* Phones: between the HUD (~125px) and the Filters button (~70px). */
+  /* Phones: between the HUD (~150px) and the Filters button (~70px). */
   :root {
     --globe-x: 50vw;
-    --globe-y: calc(50vh + 27px);
-    --globe-size: min(100vw, calc(100vh - 195px));
+    --globe-y: calc(50vh + 40px);
+    --globe-size: min(100vw, calc(100vh - 220px));
   }
 }
 
@@ -33,7 +33,7 @@ html, body {
   /* Glow follows the globe (--globe-x/y are set by layoutGlobe in main.js). */
   background-image: radial-gradient(1200px 800px at var(--globe-x, 50%) var(--globe-y, 30%), var(--bg2), var(--bg));
   color: var(--fg);
-  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif;
+  font: 14px/1.5 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
 }
@@ -48,12 +48,30 @@ html, body {
   z-index: 2;
   pointer-events: none;
 }
-#hud h1 {
+#hud .eyebrow {
   margin: 0;
-  font-size: 22px;
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
+/* Headline: the mileage, in an editorial serif. Height is reserved so the
+   layout doesn't jump when the number arrives. */
+.hero {
+  margin: 2px 0 0;
+  min-height: 1.05em;
+  font: 400 52px/1.05 "Instrument Serif", Georgia, serif;
+  letter-spacing: -0.01em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.hero-unit {
+  margin-left: 10px;
+  font-style: italic;
+  font-size: 0.5em;
+  color: var(--muted);
+}
+.hero:has(#hero-miles:empty) .hero-unit { visibility: hidden; }
 .stats {
   min-height: 1.5em; /* hold the line while data loads */
   margin: 6px 0 0;
@@ -185,7 +203,7 @@ html, body {
   color: var(--muted);
 }
 
-.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+
 
 /* Color key: the ramp the arcs are drawn from, labelled in muted ink. */
 .color-key { margin-top: 10px; }
@@ -199,43 +217,31 @@ html, body {
   font-variant-numeric: tabular-nums;
 }
 .ck-note { font-size: 12px; color: var(--muted); line-height: 1.4; }
-.pill {
-  border: 1px solid var(--line);
-  background: var(--chip);
-  color: var(--fg);
-  border-radius: 999px;
-  padding: 5px 12px;
-  font-size: 13px;
-  cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
-}
-.pill:hover { border-color: rgba(255, 255, 255, 0.25); }
-.pill.on { background: var(--chip-on); border-color: rgba(255, 255, 255, 0.4); }
 
-.legend { display: flex; flex-direction: column; gap: 2px; }
+/* Airline legend: a grid of logo tiles (name in the tooltip / for screen
+   readers), each a toggle with its flight count. */
+.legend { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .airline {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 9px;
-  padding: 5px 6px;
-  border-radius: 7px;
+  gap: 3px;
+  padding: 6px 4px 3px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--fg);
+  font: inherit;
   cursor: pointer;
   user-select: none;
   transition: background 0.12s, opacity 0.12s;
 }
-.airline:hover { background: rgba(255, 255, 255, 0.05); }
-.airline.off { opacity: 0.32; }
-.airline .dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  flex: none;
-  box-shadow: 0 0 7px currentColor;
-}
+.airline:hover { background: rgba(255, 255, 255, 0.06); }
+.airline:focus-visible { outline: 1px solid rgba(255, 255, 255, 0.5); }
+.airline.off { opacity: 0.3; }
 .airline .logo-chip {
-  width: 46px;
-  height: 26px;
-  flex: none;
+  width: 100%;
+  height: 28px;
   background: #fff;
   border: 1.5px solid var(--line); /* color overridden inline to the brand color */
   border-radius: 6px;
@@ -243,7 +249,6 @@ html, body {
   align-items: center;
   justify-content: center;
   padding: 3px 4px;
-  box-sizing: border-box;
 }
 .airline .logo-chip img {
   max-width: 100%;
@@ -251,12 +256,61 @@ html, body {
   object-fit: contain;
   display: block;
 }
-.airline .name { flex: 1; }
+/* No logo: a brand dot + the name, in a chip-sized box. */
+.airline .name-chip {
+  width: 100%;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  font-size: 11px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.airline .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
 .airline .count {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
-  font-size: 12px;
+  font-size: 11px;
+  line-height: 1.2;
 }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Segmented control (Color, Year): one row, equal-height segments. */
+.seg {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  background: var(--chip);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.seg-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 5px 6px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--muted);
+  font: 500 12px/1.2 Inter, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.seg-btn:hover { color: var(--fg); }
+.seg-btn.on { background: var(--chip-on); color: var(--fg); }
 
 .hud-btns { display: flex; gap: 8px; margin-top: 12px; }
 
@@ -302,7 +356,7 @@ html, body {
 
 #insights {
   position: absolute;
-  top: 116px;
+  top: 178px; /* below the HUD */
   left: 32px;
   z-index: 3;
   width: 280px;
@@ -347,12 +401,10 @@ html, body {
 .ins-bar .track {
   height: 7px;
   border-radius: 4px;
-  background: linear-gradient(90deg, #4a76ff, #8a5cff);
+  background: linear-gradient(90deg, #0a82b9, #88c6ef); /* the arc ramp */
   min-width: 2px;
 }
 .ins-bar .v { color: var(--muted); text-align: right; }
-.ins-big { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
-.ins-big small { font-size: 12px; color: var(--muted); font-weight: 500; margin-left: 4px; }
 
 /* Airport info popup — follows the clicked dot */
 #airport-info {
@@ -411,6 +463,11 @@ html, body {
 
 @media (max-width: 640px) {
   #hud { top: 16px; left: 16px; }
+  .hero { font-size: 40px; }
+  .st-around { display: block; }
+  .st-sep { display: none; }
+  #insights { top: 150px; }
+  .legend { grid-template-columns: repeat(4, 1fr); }
 
   /* Filters become a bottom sheet, hidden until "Filters" is tapped */
   #controls {
@@ -420,7 +477,8 @@ html, body {
     max-height: 72vh;
     overflow-y: auto;
     gap: 16px;
-    padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
+    /* Bottom padding clears the floating Done button (18px + ~44px + gap). */
+    padding: 18px 18px calc(78px + env(safe-area-inset-bottom));
     background: rgba(8, 11, 20, 0.95);
     border-top: 1px solid var(--line);
     border-radius: 20px 20px 0 0;

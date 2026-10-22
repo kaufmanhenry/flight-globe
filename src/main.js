@@ -84,6 +84,7 @@ const colorKeyEl = document.getElementById('color-key');
 const hudEl = document.getElementById('hud');
 const canvas = document.getElementById('globe');
 const statsEl = document.getElementById('stats');
+const heroMilesEl = document.getElementById('hero-miles');
 const yearsEl = document.getElementById('years');
 const airlinesEl = document.getElementById('airlines');
 const insightsBtn = document.getElementById('insights-toggle');
@@ -265,6 +266,9 @@ function layoutGlobe() {
     bottom = filtersToggle.getBoundingClientRect().top - 8;
   } else {
     right = controlsEl.getBoundingClientRect().left - 16;
+    // Keep clear of the headline block; the round globe can tuck its upper
+    // edge partway under it, so only reserve part of the HUD's height.
+    top = hudEl.getBoundingClientRect().bottom * 0.55;
   }
   const size = Math.min(right - left, bottom - top) * (mobile ? 1 : 0.86);
   const root = document.documentElement.style;
@@ -455,7 +459,6 @@ function toggleInsights() {
 
 function renderInsights() {
   const flights = filteredFlights();
-  const totalMiles = flights.reduce((s, f) => s + f.miles, 0);
 
   const byYear = {};
   for (const f of flights) {
@@ -502,8 +505,6 @@ function renderInsights() {
     .join('');
 
   insightsEl.innerHTML =
-    `<div class="ins-section"><div class="ins-big">${flights.length}<small>flights</small></div>` +
-    `<div class="ins-big">${totalMiles.toLocaleString()}<small>miles</small></div></div>` +
     (bars ? `<div class="ins-section"><h3>By year</h3>${bars}</div>` : '') +
     (routeRows ? `<div class="ins-section"><h3>Top routes</h3>${routeRows}</div>` : '') +
     (apRows ? `<div class="ins-section"><h3>Most-visited airports</h3>${apRows}</div>` : '') +
@@ -849,8 +850,16 @@ function updateStats(flights, airportCount) {
   } else pendingStats = s; // counted up at the reveal
 }
 
+const EARTH_MILES = 24901; // equatorial circumference
+
 function renderStats(s) {
-  statsEl.textContent = `${s.flights} flights · ${s.miles.toLocaleString()} mi · ${s.airports} airports · ${s.countries} countries`;
+  heroMilesEl.textContent = s.miles.toLocaleString();
+  const laps = s.miles / EARTH_MILES;
+  const around =
+    laps >= 1 ? `${laps.toFixed(1)}× around the Earth` : `${Math.round(laps * 100)}% of the way around the Earth`;
+  const counts = `${s.flights} flight${s.flights !== 1 ? 's' : ''} · ${s.airports} airports · ${s.countries} countr${s.countries !== 1 ? 'ies' : 'y'}`;
+  // Two parts so phones can break between them instead of mid-list.
+  statsEl.innerHTML = `<span class="st-around">${around}</span><span class="st-sep"> · </span><span>${counts}</span>`;
 }
 
 function countUpStats(s) {
@@ -876,12 +885,16 @@ function renderColorModes() {
   colorModesEl.innerHTML = '';
   for (const m of COLOR_MODES) {
     const b = document.createElement('button');
-    b.className = 'pill' + (colorMode === m.id ? ' on' : '');
+    b.className = 'seg-btn' + (colorMode === m.id ? ' on' : '');
+    b.setAttribute('aria-pressed', colorMode === m.id);
     b.textContent = m.label;
     b.onclick = () => {
       colorMode = m.id;
       try { localStorage.setItem('colorMode', m.id); } catch {}
-      for (const el of colorModesEl.children) el.classList.toggle('on', el === b);
+      for (const el of colorModesEl.children) {
+        el.classList.toggle('on', el === b);
+        el.setAttribute('aria-pressed', el === b);
+      }
       renderColorKey();
       rebuild();
     };
@@ -910,12 +923,17 @@ function renderControls() {
   const years = [...new Set([...DATA.years, ...DATA.planned.map((f) => f.year)])].sort();
   for (const y of ['all', ...years]) {
     const b = document.createElement('button');
-    b.className = 'pill' + (state.year === y ? ' on' : '');
-    b.textContent = y === 'all' ? 'All' : y;
+    b.className = 'seg-btn' + (state.year === y ? ' on' : '');
+    b.setAttribute('aria-pressed', state.year === y);
+    // Past four years, shorten to ’24 so the row still fits.
+    b.textContent = y === 'all' ? 'All' : years.length > 4 ? `’${y.slice(2)}` : y;
     b.dataset.year = y;
     b.onclick = () => {
       state.year = y;
-      for (const el of yearsEl.children) el.classList.toggle('on', el.dataset.year === y);
+      for (const el of yearsEl.children) {
+        el.classList.toggle('on', el.dataset.year === y);
+        el.setAttribute('aria-pressed', el.dataset.year === y);
+      }
       rebuild();
     };
     yearsEl.appendChild(b);
@@ -923,19 +941,23 @@ function renderControls() {
 
   airlinesEl.innerHTML = '';
   for (const a of DATA.airlines) {
-    const row = document.createElement('div');
+    const row = document.createElement('button');
+    row.type = 'button';
     row.className = 'airline';
+    row.title = `${a.name} · ${a.count} flight${a.count !== 1 ? 's' : ''}`;
+    row.setAttribute('aria-pressed', 'true');
     const css = rgbCss(airlineColor(a.name));
     const iata = AIRLINE_IATA[a.name];
     const icon = iata
       ? `<span class="logo-chip" style="border-color:${css}"><img src="logos/${iata}.png" alt="" loading="lazy"></span>`
-      : `<span class="dot" style="background:${css};color:${css}"></span>`;
-    row.innerHTML =
-      icon + `<span class="name">${a.name}</span><span class="count">${a.count}</span>`;
+      : `<span class="name-chip" style="border-color:${css}"><span class="dot" style="background:${css}"></span>${a.name}</span>`;
+    row.innerHTML = icon + `<span class="count">${a.count}</span><span class="sr-only">${a.name}</span>`;
     row.onclick = () => {
       if (state.airlines.has(a.name)) state.airlines.delete(a.name);
       else state.airlines.add(a.name);
-      row.classList.toggle('off', !state.airlines.has(a.name));
+      const on = state.airlines.has(a.name);
+      row.classList.toggle('off', !on);
+      row.setAttribute('aria-pressed', on);
       rebuild();
     };
     airlinesEl.appendChild(row);
