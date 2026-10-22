@@ -388,23 +388,35 @@ html, body {
   font-variant-numeric: tabular-nums;
 }
 .ins-row .v { color: var(--muted); }
-.ins-bar {
-  position: relative;
+/* By-month heatmap: year rows × 12 months, cells on the arc ramp. */
+.hm {
   display: grid;
-  grid-template-columns: 42px 1fr auto;
+  grid-template-columns: 34px repeat(12, 1fr) 22px;
+  gap: 3px;
   align-items: center;
-  gap: 8px;
-  padding: 3px 0;
-  font-size: 13px;
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
-.ins-bar .track {
-  height: 7px;
-  border-radius: 4px;
-  background: linear-gradient(90deg, #0a82b9, #88c6ef); /* the arc ramp */
-  min-width: 2px;
+.hm-m { color: var(--muted); text-align: center; font-size: 10px; }
+.hm-y { color: var(--muted); }
+.hm-c { aspect-ratio: 1; border-radius: 3px; }
+.hm-0 { background: rgba(255, 255, 255, 0.05); }
+.hm-v { color: var(--muted); text-align: right; }
+
+/* #og capture mode: the download button for the composed share image. */
+.og-dl {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 10;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: #e8ecf6;
+  color: #06080f;
+  font-weight: 600;
+  text-decoration: none;
 }
-.ins-bar .v { color: var(--muted); text-align: right; }
 
 /* Airport info popup — follows the clicked dot */
 #airport-info {
@@ -452,6 +464,16 @@ html, body {
   text-transform: uppercase;
   vertical-align: 2px;
 }
+.ai-list {
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.ai-row { display: grid; grid-template-columns: auto auto 1fr; gap: 10px; padding: 1px 0; }
+.ai-row .ai-dim { color: var(--muted); text-align: right; }
+.ai-more { margin-top: 3px; color: var(--muted); font-size: 11px; }
 .ai-sub {
   margin-top: 3px;
   color: var(--muted);

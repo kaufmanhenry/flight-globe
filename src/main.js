@@ -191,6 +191,7 @@ const HOME = { phi: 1.5 * Math.PI - -71.0096 * DEG, theta: 0.6 };
 let intro = null; // { t0, dur, from: [phi, theta] } while the spin-in runs
 const REVEAL_AT = 0.4; // fraction of the intro after which the arcs may land
 let revealed = false;
+let revealedAt = 0;
 let pendingScene = null; // { markers, arcs } held until the reveal
 let pendingStats = null;
 let statsDirty = false; // a filter change mid count-up wins over the animation
@@ -217,6 +218,37 @@ function stepIntro(now) {
   return k;
 }
 
+// ─── Fly-to ──────────────────────────────────────────────────────────────────
+// Clicking a route or airport eases the camera to center it (shortest way
+// round); auto-rotation holds while something is selected.
+let flight = null; // { t0, dur, from: [phi, theta], to: [phi, theta] }
+
+function latLngOf([x, y, z]) {
+  const o = Math.hypot(x, y, z);
+  return [Math.asin(y / o) / DEG, (Math.atan2(z, -x) + Math.PI) / DEG]; // inverse of unit()
+}
+
+function flyTo(lat, lng) {
+  const goal = 1.5 * Math.PI - lng * DEG;
+  const d = ((((goal - phi) % (2 * Math.PI)) + 3 * Math.PI) % (2 * Math.PI)) - Math.PI;
+  const to = [phi + d, Math.max(-THETA_MAX, Math.min(THETA_MAX, lat * DEG))];
+  if (reducedMotion) {
+    [phi, theta] = to;
+    return;
+  }
+  intro = null;
+  flight = { t0: performance.now(), dur: 1100, from: [phi, theta], to };
+}
+
+function stepFlight(now) {
+  if (!flight) return;
+  const k = Math.min(1, (now - flight.t0) / flight.dur);
+  const e = k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2; // easeInOutCubic
+  phi = flight.from[0] + (flight.to[0] - flight.from[0]) * e;
+  theta = flight.from[1] + (flight.to[1] - flight.from[1]) * e;
+  if (k === 1) flight = null;
+}
+
 function applyScene(scene) {
   if (revealed) globe.update(scene);
   else pendingScene = scene;
@@ -225,6 +257,7 @@ function applyScene(scene) {
 function revealIfReady(introK) {
   if (revealed || !pendingScene || introK < REVEAL_AT) return;
   revealed = true;
+  revealedAt = performance.now();
   globe.update(pendingScene);
   pendingScene = null;
   appEl.classList.add('ready');
@@ -252,7 +285,9 @@ function makeStarfield() {
     ctx.fill();
   }
   starsEl.style.backgroundImage = `url(${c.toDataURL()})`;
+  starTile = c;
 }
+let starTile = null;
 
 // ─── Layout ──────────────────────────────────────────────────────────────────
 // Center the globe in the space the chrome leaves free: left of the panels on
@@ -282,6 +317,10 @@ async function init() {
   layoutGlobe();
   window.addEventListener('resize', layoutGlobe);
   makeStarfield();
+  if (OG) {
+    spinning = false; // hold the home view for the shot
+    document.fonts.ready.then(() => (ogFontsReady = true));
+  }
   if (window.matchMedia('(max-width: 640px)').matches) setZoom(1.45);
   startIntro();
   mountGlobe([], []); // draw the bare globe right away; data fills it in
@@ -466,7 +505,6 @@ function renderInsights() {
     byYear[f.year].flights++;
   }
   const years = Object.keys(byYear).sort();
-  const maxYear = Math.max(1, ...years.map((y) => byYear[y].flights));
 
   const routes = {};
   for (const f of flights) {
@@ -481,12 +519,32 @@ function renderInsights() {
 
   const longest = flights.reduce((m, f) => (f.miles > (m ? m.miles : 0) ? f : m), null);
 
-  const bars = years
-    .map(
-      (y) =>
-        `<div class="ins-bar"><span>${y}</span><span class="track" style="width:${(byYear[y].flights / maxYear) * 100}%"></span><span class="v">${byYear[y].flights}</span></div>`
-    )
-    .join('');
+  // Year × month heatmap on the arc ramp; empty months stay as faint cells.
+  const byMonth = {};
+  for (const f of flights) {
+    const k = f.date.slice(0, 7);
+    byMonth[k] = (byMonth[k] || 0) + 1;
+  }
+  const maxMonth = Math.max(1, ...Object.values(byMonth));
+  const MONTHS = 'JFMAMJJASOND';
+  const monthName = (m) => new Date(2000, m, 1).toLocaleDateString('en-US', { month: 'short' });
+  const bars =
+    `<div class="hm"><span></span>${[...MONTHS].map((m) => `<span class="hm-m">${m}</span>`).join('')}<span></span>` +
+    years
+      .map(
+        (y) =>
+          `<span class="hm-y">${y}</span>` +
+          [...MONTHS]
+            .map((_, m) => {
+              const n = byMonth[`${y}-${String(m + 1).padStart(2, '0')}`] || 0;
+              const bg = n ? `background:${rgbCss(rampAt(n / maxMonth))}` : '';
+              return `<span class="hm-c${n ? '' : ' hm-0'}" style="${bg}" title="${monthName(m)} ${y}: ${n} flight${n !== 1 ? 's' : ''}"></span>`;
+            })
+            .join('') +
+          `<span class="hm-v">${byYear[y].flights}</span>`
+      )
+      .join('') +
+    `</div>`;
   const routeRows = topRoutes
     .map(([k, n]) => `<div class="ins-row"><span>${k}</span><span class="v">${n}×</span></div>`)
     .join('');
@@ -505,7 +563,7 @@ function renderInsights() {
     .join('');
 
   insightsEl.innerHTML =
-    (bars ? `<div class="ins-section"><h3>By year</h3>${bars}</div>` : '') +
+    (years.length ? `<div class="ins-section"><h3>By month</h3>${bars}</div>` : '') +
     (routeRows ? `<div class="ins-section"><h3>Top routes</h3>${routeRows}</div>` : '') +
     (apRows ? `<div class="ins-section"><h3>Most-visited airports</h3>${apRows}</div>` : '') +
     (longest
@@ -547,20 +605,36 @@ function routeAt(clientX, clientY) {
   return best;
 }
 
+const longDate = (d) =>
+  new Date(`${d}T12:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+const LIST_MAX = 5;
+
+// A route card: the leg pair, its distance, then the actual flights, newest
+// first (planned ones soonest first).
 function selectRoute(r) {
   const airlines = [...new Set(r.flights.map((f) => f.airline))];
-  const years = [...new Set(r.flights.map((f) => f.year))].sort();
+  const both = new Set(r.flights.map((f) => f.from)).size > 1;
   selected = { kind: 'route', from: r.from, to: r.to };
-  if (r.planned) {
-    const legs = r.flights.map((f) => `${shortDate(f.date)} ${f.from}→${f.to}${f.flight ? ` ${f.flight}` : ''}`);
-    tooltip.innerHTML =
-      `<div class="ai-name">${r.from.code} – ${r.to.code}<span class="ai-tag">Upcoming</span></div>` +
-      `<div class="ai-sub">${airlines.join(', ')} · ${legs.join(' · ')}</div>`;
-  } else tooltip.innerHTML =
-    `<div class="ai-name">${r.from.code} – ${r.to.code}</div>` +
-    `<div class="ai-sub">${r.flights.length} flight${r.flights.length !== 1 ? 's' : ''} · ${airlines.join(', ')} · ${years.join('/')}</div>`;
+  const flights = [...r.flights].sort((a, b) => (r.planned ? 1 : -1) * a.date.localeCompare(b.date));
+  const rows = flights
+    .slice(0, LIST_MAX)
+    .map(
+      (f) =>
+        `<div class="ai-row"><span>${longDate(f.date)}</span><span>${f.from}→${f.to}</span><span class="ai-dim">${f.flight || f.airline}</span></div>`
+    )
+    .join('');
+  const more = flights.length > LIST_MAX ? `<div class="ai-more">+${flights.length - LIST_MAX} earlier</div>` : '';
+  const n = r.flights.length;
+  tooltip.innerHTML =
+    `<div class="ai-name">${r.from.code} ${both ? '⇄' : '→'} ${r.to.code}` +
+    (r.planned ? `<span class="ai-tag">Upcoming</span>` : '') +
+    `</div>` +
+    `<div class="ai-sub">${r.flights[0].miles.toLocaleString()} mi · ${n} ${r.planned ? 'planned' : 'flight'}${n !== 1 ? 's' : ''} · ${airlines.join(', ')}</div>` +
+    `<div class="ai-list">${rows}${more}</div>`;
   tooltip.hidden = false;
   tooltip.style.opacity = '1';
+  const [lat, lng] = latLngOf(r.pts[Math.floor(r.pts.length / 2)]);
+  flyTo(lat, lng);
   positionTooltip();
 }
 
@@ -575,18 +649,27 @@ function selectAirport(a) {
   selected = { kind: 'airport', code: a.code, lat: a.lat, lng: a.lng };
   const more = dests.length > 6 ? ` +${dests.length - 6}` : '';
   const upcoming = scenePlanned.filter(({ flight: f }) => f.from === a.code || f.to === a.code).length;
+  const dates = flights.map((f) => f.date).sort();
+  const span = !dates.length
+    ? ''
+    : dates.length === 1
+      ? `<div class="ai-more">${longDate(dates[0])}</div>`
+      : `<div class="ai-more">${longDate(dates[0])} – ${longDate(dates[dates.length - 1])}</div>`;
   tooltip.innerHTML =
     `<div class="ai-name">${a.name}<span class="ai-code">${a.code}</span></div>` +
     `<div class="ai-sub">${flights.length ? `${flights.length} flight${flights.length !== 1 ? 's' : ''}` : 'Not flown yet'}` +
     (dests.length ? ` · ${dests.slice(0, 6).join(' ')}${more}` : '') +
     (upcoming ? ` · ${upcoming} upcoming` : '') +
-    `</div>`;
+    `</div>` +
+    span;
   tooltip.hidden = false;
   tooltip.style.opacity = '1';
+  flyTo(a.lat, a.lng);
   positionTooltip();
 }
 
 function clearSelection() {
+  if (selected) spinHoldUntil = performance.now() + 1500; // settle before spinning again
   selected = null;
   tooltip.hidden = true;
 }
@@ -636,14 +719,17 @@ function startLoop() {
     const introK = stepIntro(now);
     revealIfReady(introK);
     // Auto-rotate when idle (unless paused), easing in/out rather than snapping.
-    const target = !intro && spinning && pointer === null && now > spinHoldUntil ? SPIN_SPEED : 0;
+    stepFlight(now);
+    const idle = !intro && !flight && !selected && pointer === null;
+    const target = idle && spinning && now > spinHoldUntil ? SPIN_SPEED : 0;
     spinVel += (target - spinVel) * 0.03;
-    if (!intro) phi += spinVel;
+    if (!intro && !flight) phi += spinVel;
     // Stars drift a little with the globe for depth (wrapped to the 600px tile).
     const sx = (((-phi * 60) % 600) + 600) % 600, sy = (((theta * 40) % 600) + 600) % 600;
     starsEl.style.transform = `translate3d(${sx}px, ${sy}px, 0)`;
     if (globe) globe.update({ phi, theta, width: canvas.offsetWidth, height: canvas.offsetHeight });
     drawPlanned();
+    if (OG && !ogDone && ogFontsReady && revealed && !intro && now - revealedAt > 2500) composeOg();
     if (selected) positionTooltip(); // keep the label glued to the dot as it spins
     requestAnimationFrame(frame);
   };
@@ -690,6 +776,79 @@ function drawPlanned() {
     pctx.arc(p.nx * W, p.ny * W, 0.008 * W, 0, Math.PI * 2);
     pctx.stroke();
   }
+}
+
+// ─── Share image (#og) ───────────────────────────────────────────────────────
+// Open /#og: once the intro settles on Boston and the stats finish counting,
+// the live globe is composed with the headline into a 1200×630 PNG and a
+// Download button appears. Save it as public/og.png and redeploy.
+const OG = location.hash === '#og';
+// Switching to #og on an open page is only a hash change; reload so it applies.
+window.addEventListener('hashchange', () => location.hash === '#og' && location.reload());
+let ogFontsReady = false;
+let ogDone = false;
+
+function composeOg() {
+  ogDone = true;
+  const W = 1200, H = 630;
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const ctx = c.getContext('2d');
+  const bg = ctx.createRadialGradient(870, 315, 0, 870, 315, 760);
+  bg.addColorStop(0, '#0d1322');
+  bg.addColorStop(1, '#06080f');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+  for (let y = 0; y < H; y += 600) for (let x = 0; x < W; x += 600) ctx.drawImage(starTile, x, y, 600, 600);
+
+  // Globe: canvas box G, sphere 0.8·G, atmosphere ring as in the CSS.
+  const G = 660, cx = 870, cy = 318;
+  const R = G * 0.59;
+  const atm = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
+  atm.addColorStop(0.64, 'rgba(110,165,255,0)');
+  atm.addColorStop(0.685, 'rgba(110,165,255,0.2)');
+  atm.addColorStop(0.78, 'rgba(70,120,235,0.08)');
+  atm.addColorStop(1, 'rgba(70,120,235,0)');
+  ctx.fillStyle = atm;
+  ctx.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+  ctx.drawImage(canvas, cx - G / 2, cy - G / 2, G, G);
+  ctx.drawImage(plannedCanvas, cx - G / 2, cy - G / 2, G, G);
+
+  // Headline, mirroring the HUD.
+  const s = lastStats;
+  const x = 72;
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#8b93a7';
+  ctx.font = '600 18px Inter';
+  ctx.letterSpacing = '3px';
+  ctx.fillText('FLIGHTS', x, 214);
+  ctx.letterSpacing = '0px';
+  ctx.fillStyle = '#e8ecf6';
+  ctx.font = '400 112px "Instrument Serif"';
+  const miles = s.miles.toLocaleString();
+  ctx.fillText(miles, x - 4, 318);
+  const mw = ctx.measureText(miles).width;
+  ctx.fillStyle = '#8b93a7';
+  ctx.font = 'italic 400 52px "Instrument Serif"';
+  ctx.fillText('miles', x + mw + 12, 318);
+  ctx.fillStyle = '#e8ecf6';
+  ctx.font = '500 26px Inter';
+  ctx.fillText(`${(s.miles / EARTH_MILES).toFixed(1)}× around the Earth`, x, 372);
+  ctx.fillStyle = '#8b93a7';
+  ctx.font = '400 22px Inter';
+  ctx.fillText(`${s.flights} flights · ${s.airports} airports · ${s.countries} countries`, x, 408);
+  ctx.font = '500 20px Inter';
+  ctx.fillText('flights.kaufman.io', x, H - 60);
+
+  const url = c.toDataURL('image/png');
+  window.__og = url;
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'og.png';
+  a.textContent = 'Download og.png';
+  a.className = 'og-dl';
+  document.body.appendChild(a);
 }
 
 // Light pulses travelling along flown arcs: up to 3 per route (busier routes
@@ -755,6 +914,7 @@ function drawHome(W) {
 function setupInteraction() {
   canvas.addEventListener('pointerdown', (e) => {
     if (intro) { intro = null; spinHoldUntil = performance.now() + 1500; } // a grab ends the intro
+    flight = null;
     pointer = { x: e.clientX, y: e.clientY };
     dragDist = 0;
     canvas.style.cursor = 'grabbing';
@@ -852,7 +1012,9 @@ function updateStats(flights, airportCount) {
 
 const EARTH_MILES = 24901; // equatorial circumference
 
+let lastStats = null;
 function renderStats(s) {
+  lastStats = s;
   heroMilesEl.textContent = s.miles.toLocaleString();
   const laps = s.miles / EARTH_MILES;
   const around =
