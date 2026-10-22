@@ -49,10 +49,37 @@ function hslToRgb01(h, s, l) {
 
 const rgbCss = ([r, g, b], a = 1) =>
   `rgba(${Math.round(r * 255)},${Math.round(g * 255)},${Math.round(b * 255)},${a})`;
+// Sequential sky-blue ramp (OKLCH hue 238, L 0.50→0.95), dark surface: more =
+// lighter. Every step clears 3:1 on --bg (darkest 3.5:1); validated as an
+// ordinal ramp (monotone lightness, single hue). Gold stays for airports.
+const RAMP_HEX = ['#006ba4', '#0a82b9', '#3e98cd', '#64afdf', '#88c6ef', '#adddfd', '#d3f4ff'];
+const RAMP = RAMP_HEX.map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255));
+function rampAt(t) {
+  const x = Math.max(0, Math.min(1, t)) * (RAMP.length - 1);
+  const i = Math.min(RAMP.length - 2, Math.floor(x)), f = x - i;
+  return RAMP[i].map((v, j) => v + (RAMP[i + 1][j] - v) * f);
+}
+
+// What arc color encodes. Frequency and year are one-hue ramps; airline is the
+// brand palette (identity, backed by the logo legend).
+const COLOR_MODES = [
+  { id: 'frequency', label: 'Most flown' },
+  { id: 'year', label: 'Year' },
+  { id: 'airline', label: 'Airline' },
+];
+let colorMode = 'frequency';
+try {
+  const saved = localStorage.getItem('colorMode');
+  if (COLOR_MODES.some((m) => m.id === saved)) colorMode = saved;
+} catch {}
+let maxRouteCount = 1; // over all flown data, so a filter never repaints survivors
+
 const shortDate = (d) => new Date(`${d}T12:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
 // ─── DOM ─────────────────────────────────────────────────────────────────────
 const appEl = document.getElementById('app');
+const colorModesEl = document.getElementById('color-modes');
+const colorKeyEl = document.getElementById('color-key');
 const hudEl = document.getElementById('hud');
 const canvas = document.getElementById('globe');
 const statsEl = document.getElementById('stats');
@@ -245,6 +272,11 @@ async function init() {
   DATA.planned ||= [];
   for (const a of DATA.airports) airportByCode[a.code] = a;
   state.airlines = new Set(DATA.airlines.map((a) => a.name)); // all on
+  const routeCounts = {};
+  for (const f of DATA.flights) {
+    const k = [f.from, f.to].sort().join('|');
+    maxRouteCount = Math.max(maxRouteCount, (routeCounts[k] = (routeCounts[k] || 0) + 1));
+  }
 
   renderControls();
   insightsBtn.onclick = toggleInsights;
@@ -301,13 +333,39 @@ function buildScene(flights) {
     // sqrt scale so busy hubs don't balloon; small overall so dots stay subtle
     return { location: [a.lat, a.lng], size: 0.016 + Math.sqrt(Math.min(n, 24) / 24) * 0.026 };
   });
-  const arcs = flights.map((f) => {
-    const a = airportByCode[f.from];
-    const b = airportByCode[f.to];
-    return { from: [a.lat, a.lng], to: [b.lat, b.lng], color: airlineColor(f.airline) };
+  // One arc per route (either direction); its color comes from the route.
+  const routes = {};
+  for (const f of flights) {
+    const k = [f.from, f.to].sort().join('|');
+    const r = (routes[k] ||= { a: f.from, b: f.to, n: 0, latest: '', airlines: {} });
+    r.n++;
+    if (f.year > r.latest) r.latest = f.year;
+    r.airlines[f.airline] = (r.airlines[f.airline] || 0) + 1;
+  }
+  // Busiest routes last, so they sit on top where arcs cross.
+  const arcs = Object.values(routes).sort((x, y) => x.n - y.n).map((r) => {
+    const a = airportByCode[r.a];
+    const b = airportByCode[r.b];
+    return { from: [a.lat, a.lng], to: [b.lat, b.lng], color: routeColor(r) };
   });
   return { markers, arcs };
 }
+
+function routeColor(r) {
+  if (colorMode === 'frequency') {
+    return rampAt(maxRouteCount > 1 ? Math.log(r.n) / Math.log(maxRouteCount) : 1);
+  }
+  if (colorMode === 'year') {
+    const ys = DATA.years;
+    return rampAt(ys.length > 1 ? ys.indexOf(r.latest) / (ys.length - 1) : 1);
+  }
+  const top = Object.entries(r.airlines).sort((x, y) => y[1] - x[1])[0][0];
+  return airlineColor(top);
+}
+
+// Upcoming arcs: brand color in airline mode, else the ramp's brightest step
+// (newest), dashed so they still read as not-yet-flown.
+const plannedColor = (f) => (colorMode === 'airline' ? airlineColor(f.airline) : RAMP[RAMP.length - 1]);
 
 function rebuild() {
   const flights = filteredFlights();
@@ -330,7 +388,7 @@ function rebuild() {
     (plannedRoutes[key] ||
       (plannedRoutes[key] = { from: a, to: b, flights: [], planned: true, pts: arcPoints(a.lat, a.lng, b.lat, b.lng, 24) })
     ).flights.push(f);
-    return { flight: f, color: airlineColor(f.airline), pts: arcPoints(a.lat, a.lng, b.lat, b.lng) };
+    return { flight: f, color: plannedColor(f), pts: arcPoints(a.lat, a.lng, b.lat, b.lng) };
   });
   sceneRoutes.push(...Object.values(plannedRoutes));
   plannedOnlyCodes = [...new Set(planned.flatMap((f) => [f.from, f.to]))].filter((c) => !sceneCodes.includes(c));
@@ -558,7 +616,9 @@ function drawPlanned() {
   const W = canvas.offsetWidth * dpr;
   if (plannedCanvas.width !== W) plannedCanvas.width = plannedCanvas.height = W;
   pctx.clearRect(0, 0, W, W);
-  if (!revealed || !scenePlanned.length) return; // land with the solid arcs
+  if (!revealed) return; // land with the solid arcs
+  drawHome(W);
+  if (!scenePlanned.length) return;
   dashPhase = (dashPhase + 0.35) % 1000;
   pctx.lineCap = 'round';
   pctx.lineWidth = 1.5 * dpr;
@@ -587,6 +647,28 @@ function drawPlanned() {
     pctx.arc(p.nx * W, p.ny * W, 0.008 * W, 0, Math.PI * 2);
     pctx.stroke();
   }
+}
+
+// Home base: a soft gold halo breathing around Boston, so the hub reads as
+// home rather than one more dot.
+const HOME_CODE = 'BOS';
+function drawHome(W) {
+  const a = airportByCode[HOME_CODE];
+  if (!a) return;
+  const p = project(a.lat, a.lng);
+  if (!p.front) return;
+  const x = p.nx * W, y = p.ny * W;
+  const k = reducedMotion ? 0.5 : (performance.now() % 2400) / 2400;
+  pctx.setLineDash([]);
+  pctx.lineWidth = 1.2 * (W / canvas.offsetWidth);
+  pctx.strokeStyle = 'rgba(255,209,97,0.9)';
+  pctx.beginPath();
+  pctx.arc(x, y, 0.013 * W, 0, Math.PI * 2);
+  pctx.stroke();
+  pctx.strokeStyle = `rgba(255,209,97,${0.55 * (1 - k)})`; // expanding pulse
+  pctx.beginPath();
+  pctx.arc(x, y, (0.013 + 0.02 * k) * W, 0, Math.PI * 2);
+  pctx.stroke();
 }
 
 function setupInteraction() {
@@ -709,7 +791,40 @@ function countUpStats(s) {
 }
 
 // ─── Controls ────────────────────────────────────────────────────────────────
+function renderColorModes() {
+  colorModesEl.innerHTML = '';
+  for (const m of COLOR_MODES) {
+    const b = document.createElement('button');
+    b.className = 'pill' + (colorMode === m.id ? ' on' : '');
+    b.textContent = m.label;
+    b.onclick = () => {
+      colorMode = m.id;
+      try { localStorage.setItem('colorMode', m.id); } catch {}
+      for (const el of colorModesEl.children) el.classList.toggle('on', el === b);
+      renderColorKey();
+      rebuild();
+    };
+    colorModesEl.appendChild(b);
+  }
+  renderColorKey();
+}
+
+function renderColorKey() {
+  if (colorMode === 'airline') {
+    colorKeyEl.innerHTML = `<div class="ck-note">Each route in its airline’s color, as listed below.</div>`;
+    return;
+  }
+  const [lo, mid, hi] =
+    colorMode === 'frequency'
+      ? ['1×', 'flights on a route', `${maxRouteCount}×`]
+      : [DATA.years[0], 'last flown', DATA.years[DATA.years.length - 1]];
+  colorKeyEl.innerHTML =
+    `<div class="ck-bar" style="background:linear-gradient(90deg, ${RAMP_HEX.join(', ')})"></div>` +
+    `<div class="ck-labels"><span>${lo}</span><span>${mid}</span><span>${hi}</span></div>`;
+}
+
 function renderControls() {
+  renderColorModes();
   yearsEl.innerHTML = '';
   const years = [...new Set([...DATA.years, ...DATA.planned.map((f) => f.year)])].sort();
   for (const y of ['all', ...years]) {
