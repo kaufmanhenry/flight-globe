@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-22T17:47:02.407Z",
+  "generatedAt": "2026-10-23T15:42:36.446Z",
   "stats": {
     "flights": 76,
     "miles": 129379,
@@ -21,23 +21,19 @@
       "count": 14
     },
     {
+      "name": "United",
+      "count": 12
+    },
+    {
       "name": "American",
       "count": 10
     },
     {
-      "name": "United",
-      "count": 10
-    },
-    {
       "name": "Southwest",
-      "count": 5
+      "count": 6
     },
     {
       "name": "Swiss",
-      "count": 3
-    },
-    {
-      "name": "Unknown",
       "count": 3
     },
     {
@@ -633,7 +629,7 @@
       "year": "2025",
       "from": "BOS",
       "to": "SFO",
-      "airline": "Unknown",
+      "airline": "United",
       "miles": 2697
     },
     {
@@ -641,7 +637,7 @@
       "year": "2025",
       "from": "SFO",
       "to": "BOS",
-      "airline": "Unknown",
+      "airline": "United",
       "miles": 2697
     },
     {
@@ -865,7 +861,7 @@
       "year": "2026",
       "from": "BOS",
       "to": "DEN",
-      "airline": "Unknown",
+      "airline": "Southwest",
       "miles": 1750
     },
     {
