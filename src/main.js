@@ -331,7 +331,9 @@ async function init() {
   setupInteraction();
 
   try {
-    const res = await fetch('flights.json');
+    // Revalidate every load: the CDN caches it for hours, so a plain fetch can
+    // show stale numbers right after a data deploy.
+    const res = await fetch('flights.json', { cache: 'no-cache' });
     if (!res.ok) throw new Error(res.status);
     DATA = await res.json();
   } catch {
