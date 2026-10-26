@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-10-23T15:42:36.446Z",
+  "generatedAt": "2026-10-26T19:50:53.752Z",
   "stats": {
-    "flights": 76,
-    "miles": 129379,
+    "flights": 78,
+    "miles": 131881,
     "airports": 30,
     "countries": 10
   },
@@ -14,7 +14,7 @@
   "airlines": [
     {
       "name": "JetBlue",
-      "count": 19
+      "count": 21
     },
     {
       "name": "Delta",
@@ -68,7 +68,7 @@
       "country": "US",
       "lat": 42.3656,
       "lng": -71.0096,
-      "visits": 52
+      "visits": 54
     },
     {
       "code": "DEN",
@@ -84,6 +84,14 @@
       "country": "US",
       "lat": 38.6951,
       "lng": -121.5908,
+      "visits": 6
+    },
+    {
+      "code": "RSW",
+      "name": "Fort Myers",
+      "country": "US",
+      "lat": 26.5362,
+      "lng": -81.7552,
       "visits": 6
     },
     {
@@ -116,14 +124,6 @@
       "country": "CH",
       "lat": 47.4647,
       "lng": 8.5492,
-      "visits": 4
-    },
-    {
-      "code": "RSW",
-      "name": "Fort Myers",
-      "country": "US",
-      "lat": 26.5362,
-      "lng": -81.7552,
       "visits": 4
     },
     {
@@ -607,6 +607,22 @@
       "to": "BOS",
       "airline": "American",
       "miles": 2629
+    },
+    {
+      "date": "2025-03-26",
+      "year": "2025",
+      "from": "BOS",
+      "to": "RSW",
+      "airline": "JetBlue",
+      "miles": 1251
+    },
+    {
+      "date": "2025-03-31",
+      "year": "2025",
+      "from": "RSW",
+      "to": "BOS",
+      "airline": "JetBlue",
+      "miles": 1251
     },
     {
       "date": "2025-04-25",
