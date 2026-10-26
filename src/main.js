@@ -930,30 +930,43 @@ function composeOg() {
   ctx.drawImage(canvas, cx - G / 2, cy - G / 2, G, G);
   ctx.drawImage(plannedCanvas, cx - G / 2, cy - G / 2, G, G);
 
-  // Headline, mirroring the HUD.
+  // Headline, mirroring the HUD, in the page's own fonts (read from the CSS so
+  // the share image follows any type change).
+  const SERIF = getComputedStyle(document.documentElement).getPropertyValue('--serif').trim();
+  const SANS = getComputedStyle(document.body).fontFamily;
   const s = lastStats;
   const x = 72;
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = '#8b93a7';
-  ctx.font = '600 18px Inter';
+  ctx.font = `600 18px ${SANS}`;
   ctx.letterSpacing = '3px';
   ctx.fillText('FLIGHTS', x, 214);
   ctx.letterSpacing = '0px';
   ctx.fillStyle = '#e8ecf6';
-  ctx.font = '400 112px "Instrument Serif"';
+  // Size the number + "miles" to stay clear of the globe (sphere's left edge).
   const miles = s.miles.toLocaleString();
+  const room = cx - G * 0.4 - x - 36;
+  let size = 112;
+  const fit = () => {
+    ctx.font = `400 ${size}px ${SERIF}`;
+    const w = ctx.measureText(miles).width;
+    ctx.font = `italic 400 ${size * 0.46}px ${SERIF}`;
+    return w + 12 + ctx.measureText('miles').width;
+  };
+  while (fit() > room && size > 64) size -= 4;
+  ctx.font = `400 ${size}px ${SERIF}`;
   ctx.fillText(miles, x - 4, 318);
   const mw = ctx.measureText(miles).width;
   ctx.fillStyle = '#8b93a7';
-  ctx.font = 'italic 400 52px "Instrument Serif"';
+  ctx.font = `italic 400 ${size * 0.46}px ${SERIF}`;
   ctx.fillText('miles', x + mw + 12, 318);
   ctx.fillStyle = '#e8ecf6';
-  ctx.font = '500 26px Inter';
+  ctx.font = `500 26px ${SANS}`;
   ctx.fillText(`${(s.miles / EARTH_MILES).toFixed(1)}× around the Earth`, x, 372);
   ctx.fillStyle = '#8b93a7';
-  ctx.font = '400 22px Inter';
+  ctx.font = `400 22px ${SANS}`;
   ctx.fillText(`${s.flights} flights · ${s.airports} airports · ${s.countries} countries`, x, 408);
-  ctx.font = '500 20px Inter';
+  ctx.font = `500 20px ${SANS}`;
   ctx.fillText('flights.kaufman.io', x, H - 60);
 
   const url = c.toDataURL('image/jpeg', 0.88); // ~1/5 the size of a PNG
