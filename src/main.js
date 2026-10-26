@@ -87,6 +87,7 @@ const statsEl = document.getElementById('stats');
 const heroMilesEl = document.getElementById('hero-miles');
 const yearsEl = document.getElementById('years');
 const airlinesEl = document.getElementById('airlines');
+const showAllBtn = document.getElementById('show-all');
 const insightsBtn = document.getElementById('insights-toggle');
 const insightsEl = document.getElementById('insights');
 const listBtn = document.getElementById('list-toggle');
@@ -152,13 +153,17 @@ function project(lat, lng) {
   const u = unit(lat, lng);
   return projO([u[0] * 0.8, u[1] * 0.8, u[2] * 0.8]);
 }
+// How far arcs rise above the surface (cobe arcHeight). At 0.45 the longest
+// southern route (Houston–Santiago) arced out past the globe's lower edge and
+// hung in space; 0.3 keeps every route on or near the disc.
+const ARC_HEIGHT = 0.3;
 // Arc apex (cobe X()): the raised midpoint of the two endpoints.
 function arcApex(fLat, fLng, tLat, tLng) {
   const a = unit(fLat, fLng), b = unit(tLat, tLng);
   const m = [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
   const o = Math.hypot(m[0], m[1], m[2]);
   if (o < 0.001) return null;
-  const i = 0.25 * 0.8 + (0.5 * (0.8 + 0.45)) / o; // ee=0.8, arcHeight=0.45
+  const i = 0.25 * 0.8 + (0.5 * (0.8 + ARC_HEIGHT)) / o; // ee=0.8
   return projO([m[0] * i, m[1] * i, m[2] * i]);
 }
 // Sample cobe's arc in 3D: a quadratic bezier from surface to surface whose
@@ -169,7 +174,7 @@ function arcPoints(fLat, fLng, tLat, tLng, n = 48) {
   const m = [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
   const o = Math.hypot(m[0], m[1], m[2]) || 1;
   const P0 = a.map((v) => v * 0.8), P2 = b.map((v) => v * 0.8);
-  const C = m.map((v) => (v / o) * (0.8 + 0.45));
+  const C = m.map((v) => (v / o) * (0.8 + ARC_HEIGHT));
   const pts = [];
   for (let k = 0; k <= n; k++) {
     const t = k / n, u = 1 - t;
@@ -354,6 +359,19 @@ async function init() {
   insightsBtn.onclick = () => togglePanel('insights');
   listBtn.onclick = () => togglePanel('list');
   listEl.addEventListener('click', onListClick);
+  // A panel is a popover: Escape or a click anywhere outside it closes it.
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && openPanel) {
+      const btn = openPanel === 'insights' ? insightsBtn : listBtn;
+      togglePanel(openPanel);
+      btn.focus();
+    }
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (!openPanel) return;
+    if (e.target.closest('#insights, #list, #insights-toggle, #list-toggle')) return;
+    togglePanel(openPanel);
+  });
   listEl.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && e.target.matches('tr[data-from]')) onListClick(e);
   });
@@ -366,9 +384,13 @@ async function init() {
       rebuild();
     };
   }
+  // Drawn icons, not the ⏸/▶ glyphs, which render as emoji on some platforms.
+  const PAUSE_SVG = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="2" width="2.4" height="8" rx="0.6" fill="currentColor"/><rect x="7.1" y="2" width="2.4" height="8" rx="0.6" fill="currentColor"/></svg>';
+  const PLAY_SVG = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 2.2v7.6a.6.6 0 0 0 .9.5l6-3.8a.6.6 0 0 0 0-1l-6-3.8a.6.6 0 0 0-.9.5Z" fill="currentColor"/></svg>';
+  spinBtn.innerHTML = PAUSE_SVG;
   spinBtn.onclick = () => {
     spinning = !spinning;
-    spinBtn.textContent = spinning ? '⏸' : '▶';
+    spinBtn.innerHTML = spinning ? PAUSE_SVG : PLAY_SVG;
     spinBtn.title = spinBtn.ariaLabel = spinning ? 'Pause rotation' : 'Resume rotation';
     spinBtn.classList.toggle('on', !spinning);
   };
@@ -799,7 +821,7 @@ function mountGlobe(markers, arcs) {
     glowColor: [0.12, 0.18, 0.34], // matches the CSS rim glow
     arcColor: [0.55, 0.70, 1],
     arcWidth: 0.45,
-    arcHeight: 0.45,
+    arcHeight: ARC_HEIGHT,
     markerElevation: 0,
     markers,
     arcs,
@@ -1195,12 +1217,26 @@ function renderControls() {
   }
 
   airlinesEl.innerHTML = '';
+  const allNames = DATA.airlines.map((a) => a.name);
+  const rows = [];
+  // Clicking a logo shows only that airline; clicking more adds them; clicking
+  // the last one shown (or Show all) brings every airline back.
+  const syncAirlines = () => {
+    const all = state.airlines.size === allNames.length;
+    for (const { row, name } of rows) {
+      const on = all || state.airlines.has(name);
+      row.classList.toggle('off', !on);
+      row.setAttribute('aria-pressed', !all && state.airlines.has(name));
+    }
+    showAllBtn.hidden = all;
+    rebuild();
+  };
   for (const a of DATA.airlines) {
     const row = document.createElement('button');
     row.type = 'button';
     row.className = 'airline';
-    row.title = `${a.name} · ${a.count} flight${a.count !== 1 ? 's' : ''}`;
-    row.setAttribute('aria-pressed', 'true');
+    row.title = `Show only ${a.name} · ${a.count} flight${a.count !== 1 ? 's' : ''}`;
+    row.setAttribute('aria-pressed', 'false');
     const css = rgbCss(airlineColor(a.name));
     const iata = AIRLINE_IATA[a.name];
     const icon = iata
@@ -1208,15 +1244,21 @@ function renderControls() {
       : `<span class="name-chip" style="border-color:${css}"><span class="dot" style="background:${css}"></span>${a.name}</span>`;
     row.innerHTML = icon + `<span class="count">${a.count}</span><span class="sr-only">${a.name}</span>`;
     row.onclick = () => {
-      if (state.airlines.has(a.name)) state.airlines.delete(a.name);
-      else state.airlines.add(a.name);
-      const on = state.airlines.has(a.name);
-      row.classList.toggle('off', !on);
-      row.setAttribute('aria-pressed', on);
-      rebuild();
+      const all = state.airlines.size === allNames.length;
+      if (all) state.airlines = new Set([a.name]);
+      else if (state.airlines.has(a.name)) {
+        state.airlines.delete(a.name);
+        if (!state.airlines.size) state.airlines = new Set(allNames);
+      } else state.airlines.add(a.name);
+      syncAirlines();
     };
+    rows.push({ row, name: a.name });
     airlinesEl.appendChild(row);
   }
+  showAllBtn.onclick = () => {
+    state.airlines = new Set(allNames);
+    syncAirlines();
+  };
 }
 
 init();
