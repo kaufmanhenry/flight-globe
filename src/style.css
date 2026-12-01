@@ -25,6 +25,9 @@
 }
 
 * { box-sizing: border-box; }
+/* Controls use the page's type (browsers default <button> to their own font,
+   which left the HUD buttons and Filters in Arial). */
+button { font: inherit; }
 /* `hidden` must win over component display rules (e.g. .hud-btn's inline-flex). */
 [hidden] { display: none !important; }
 
