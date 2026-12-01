@@ -8,6 +8,12 @@
   --line: rgba(255, 255, 255, 0.08);
   --chip: rgba(255, 255, 255, 0.06);
   --chip-on: rgba(255, 255, 255, 0.16);
+  /* Surfaces: one for every panel, one for cards floating over the globe, and
+     an opaque match for --surface (over --bg) where content scrolls beneath. */
+  --surface: rgba(10, 14, 24, 0.7);
+  --surface-raised: rgba(12, 16, 26, 0.88);
+  --surface-solid: #090c15;
+  --blur: blur(16px);
   /* Globe placement. These CSS defaults approximate layoutGlobe() in main.js so
      the first paint (before JS) is already in place; JS then sets exact values.
      Desktop: centered left of the 210px panel column (+28px margin, 16px gap). */
@@ -193,11 +199,11 @@ html, body {
 }
 #controls::-webkit-scrollbar { display: none; }
 .panel {
-  background: rgba(10, 14, 24, 0.55);
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 14px;
-  backdrop-filter: blur(14px);
+  backdrop-filter: var(--blur);
 }
 .panel h2 {
   margin: 0 0 10px;
@@ -384,11 +390,11 @@ html, body {
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
-  background: rgba(10, 14, 24, 0.7);
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 16px;
-  backdrop-filter: blur(16px);
+  backdrop-filter: var(--blur);
 }
 .ins-section { margin-bottom: 18px; }
 .ins-section:last-child { margin-bottom: 0; }
@@ -433,7 +439,7 @@ html, body {
   font-weight: 600;
 }
 .fl th { text-align: left; font-weight: 500; padding: 0 0 4px; }
-.fl thead th { position: sticky; top: -16px; background: rgba(12, 16, 26, 0.96); padding-top: 4px; }
+.fl thead th { position: sticky; top: -16px; background: var(--surface-solid); padding-top: 4px; }
 .fl th button {
   display: inline-flex;
   align-items: center;
@@ -487,11 +493,11 @@ html, body {
   position: fixed;
   z-index: 3;
   transform: translate(-50%, calc(-100% - 14px));
-  background: rgba(12, 16, 26, 0.82);
+  background: var(--surface-raised);
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 9px 12px;
-  backdrop-filter: blur(14px);
+  backdrop-filter: var(--blur);
   pointer-events: none;
   white-space: nowrap;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
@@ -597,7 +603,7 @@ html, body {
     font-size: 14px;
     font-weight: 500;
     cursor: pointer;
-    backdrop-filter: blur(14px);
+    backdrop-filter: var(--blur);
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
   }
 
