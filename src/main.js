@@ -368,7 +368,7 @@ async function init() {
   }
 
   renderControls();
-  for (const [btn, label] of [[insightsBtn, 'Insights'], [listBtn, 'Flights']]) btn.innerHTML = `${label}${ICON.chevron}`;
+  for (const [btn, label] of [[insightsBtn, 'Insights'], [listBtn, 'All flights']]) btn.innerHTML = `${label}${ICON.chevron}`;
   insightsBtn.onclick = () => togglePanel('insights');
   listBtn.onclick = () => togglePanel('list');
   listEl.addEventListener('click', onListClick);
