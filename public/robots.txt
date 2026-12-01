@@ -1,2 +1,3 @@
+# Crawling is fine (link previews need it); indexing is off via noindex.
 User-agent: *
 Allow: /

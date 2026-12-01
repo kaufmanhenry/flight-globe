@@ -35,11 +35,21 @@ added to `AIRPORTS`. The optional `status` field in a note's frontmatter:
 | `status`    | Meaning                 | On the globe                                               |
 | ----------- | ----------------------- | ---------------------------------------------------------- |
 | *(none)*    | Flown                   | Solid arc; counts in every stat                            |
-| `planned`   | Upcoming, maybe unbooked | Dashed, dimmer arc (Upcoming toggle); excluded from stats |
+| `planned`   | Upcoming, maybe unbooked | Not published (see Privacy); the app can still draw them as dashed arcs |
 | `cancelled` | Booked but never flown  | Skipped                                                    |
 
-After a planned flight is flown, delete its `status` line. The generator warns
-about any `planned` note whose date has passed.
+After a planned flight is flown, delete its `status` line, ideally once you're
+home, since that is what publishes the trip. The generator warns about any
+`planned` note whose date has passed.
+
+### Privacy
+
+The site is public, so the generator publishes a deliberately coarse
+`flights.json`: date, route, airline and miles for flights already flown.
+**Upcoming flights and flight numbers are never published**; they stay in the
+vault notes, along with confirmations, seats, prices and companions. Every page
+and file is also served with `noindex` (meta tag + `public/_headers`), so the
+site is shared by link rather than found by search; link previews still work.
 
 A new airline gets a hashed color automatically; for a brand color and logo, add
 it to `AIRLINE_COLORS` / `AIRLINE_IATA` in `src/main.js` and drop the logo at

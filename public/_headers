@@ -1,0 +1,3 @@
+# Keep every page and file out of search results (shared by link only).
+/*
+  X-Robots-Tag: noindex
