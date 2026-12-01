@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-26T19:50:53.752Z",
+  "generatedAt": "2026-12-01T00:37:42.758Z",
   "stats": {
     "flights": 78,
     "miles": 131881,
@@ -301,30 +301,6 @@
       "lat": 52.3667,
       "lng": 13.5033,
       "visits": 1
-    },
-    {
-      "code": "ATL",
-      "name": "Atlanta",
-      "country": "US",
-      "lat": 33.6407,
-      "lng": -84.4277,
-      "visits": 0
-    },
-    {
-      "code": "MAD",
-      "name": "Madrid",
-      "country": "ES",
-      "lat": 40.4983,
-      "lng": -3.5676,
-      "visits": 0
-    },
-    {
-      "code": "CDG",
-      "name": "Paris CDG",
-      "country": "FR",
-      "lat": 49.0097,
-      "lng": 2.5479,
-      "visits": 0
     }
   ],
   "flights": [
