@@ -356,6 +356,12 @@ html, body {
   transition: background 0.15s, border-color 0.15s;
 }
 .hud-btn:hover { border-color: rgba(255, 255, 255, 0.3); }
+/* Icons (ICON in main.js): one 12×12 set in currentColor. Disclosure chevrons
+   point down, and turn up while their panel is open. */
+.ic { display: block; flex: none; width: 12px; height: 12px; }
+.ic-chevron { transition: transform 0.2s ease; }
+[aria-expanded='true'] > .ic-chevron { transform: rotate(180deg); }
+.hud-btn > .ic-chevron { margin-right: -2px; opacity: 0.8; }
 .hud-btn.icon { width: 32px; padding: 0; justify-content: center; }
 .hud-btn.icon svg { display: block; }
 .hud-btn.on { background: var(--chip-on); border-color: rgba(255, 255, 255, 0.4); }
@@ -426,6 +432,9 @@ html, body {
 .fl th { text-align: left; font-weight: 500; padding: 0 0 4px; }
 .fl thead th { position: sticky; top: -16px; background: rgba(12, 16, 26, 0.96); padding-top: 4px; }
 .fl th button {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   padding: 2px 0;
   border: 0;
   background: none;
@@ -436,6 +445,9 @@ html, body {
 .fl th button:hover,
 .fl th[aria-sort='ascending'] button,
 .fl th[aria-sort='descending'] button { color: var(--fg); }
+.fl th .ic { width: 10px; height: 10px; }
+.fl th[aria-sort='ascending'] .ic-chevron { transform: rotate(180deg); }
+.fl th.num button { flex-direction: row-reverse; } /* keep the icon inside the right-aligned column */
 .fl td { padding: 4px 0; border-top: 1px solid var(--line); white-space: nowrap; }
 .fl td + td, .fl th + th { padding-left: 8px; }
 .fl .num { text-align: right; }

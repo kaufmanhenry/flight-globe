@@ -76,6 +76,18 @@ let maxRouteCount = 1; // over all flown data, so a filter never repaints surviv
 
 const shortDate = (d) => new Date(`${d}T12:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
+// ─── Icons ───────────────────────────────────────────────────────────────────
+// One set: 12×12 viewBox, drawn in currentColor, sized by CSS (.ic). Drawn
+// rather than ▾/▴/⏸/▶ glyphs, which differ in size between characters and
+// fonts (and render as emoji on some platforms).
+const ICON = {
+  chevron:
+    '<svg class="ic ic-chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  pause:
+    '<svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="2" width="2.4" height="8" rx="0.6" fill="currentColor"/><rect x="7.1" y="2" width="2.4" height="8" rx="0.6" fill="currentColor"/></svg>',
+  play: '<svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 2.2v7.6a.6.6 0 0 0 .9.5l6-3.8a.6.6 0 0 0 0-1l-6-3.8a.6.6 0 0 0-.9.5Z" fill="currentColor"/></svg>',
+};
+
 // ─── DOM ─────────────────────────────────────────────────────────────────────
 const appEl = document.getElementById('app');
 const starsEl = document.getElementById('stars');
@@ -356,6 +368,7 @@ async function init() {
   }
 
   renderControls();
+  for (const [btn, label] of [[insightsBtn, 'Insights'], [listBtn, 'Flights']]) btn.innerHTML = `${label}${ICON.chevron}`;
   insightsBtn.onclick = () => togglePanel('insights');
   listBtn.onclick = () => togglePanel('list');
   listEl.addEventListener('click', onListClick);
@@ -384,13 +397,10 @@ async function init() {
       rebuild();
     };
   }
-  // Drawn icons, not the ⏸/▶ glyphs, which render as emoji on some platforms.
-  const PAUSE_SVG = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="2" width="2.4" height="8" rx="0.6" fill="currentColor"/><rect x="7.1" y="2" width="2.4" height="8" rx="0.6" fill="currentColor"/></svg>';
-  const PLAY_SVG = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 2.2v7.6a.6.6 0 0 0 .9.5l6-3.8a.6.6 0 0 0 0-1l-6-3.8a.6.6 0 0 0-.9.5Z" fill="currentColor"/></svg>';
-  spinBtn.innerHTML = PAUSE_SVG;
+  spinBtn.innerHTML = ICON.pause;
   spinBtn.onclick = () => {
     spinning = !spinning;
-    spinBtn.innerHTML = spinning ? PAUSE_SVG : PLAY_SVG;
+    spinBtn.innerHTML = spinning ? ICON.pause : ICON.play;
     spinBtn.title = spinBtn.ariaLabel = spinning ? 'Pause rotation' : 'Resume rotation';
     spinBtn.classList.toggle('on', !spinning);
   };
@@ -526,14 +536,13 @@ function togglePanel(name) {
   // Sit just below the HUD as it is now (its height varies with the subline).
   const top = `${Math.round(hudEl.getBoundingClientRect().bottom + 10)}px`;
   for (const el of [insightsEl, listEl]) el.style.setProperty('--panel-top', top);
-  for (const [btn, el, key, label] of [
-    [insightsBtn, insightsEl, 'insights', 'Insights'],
-    [listBtn, listEl, 'list', 'Flights'],
+  for (const [btn, el, key] of [
+    [insightsBtn, insightsEl, 'insights'],
+    [listBtn, listEl, 'list'],
   ]) {
     const on = openPanel === key;
     btn.classList.toggle('on', on);
-    btn.textContent = `${label} ${on ? '▴' : '▾'}`;
-    btn.setAttribute('aria-expanded', on);
+    btn.setAttribute('aria-expanded', on); // CSS turns the chevron up when open
     el.hidden = !on;
   }
   if (openPanel === 'insights') renderInsights();
@@ -572,7 +581,7 @@ function renderFlightList() {
   const head = LIST_COLS.map((c) => {
     const on = listSort.key === c.key;
     const sort = on ? (listSort.dir > 0 ? 'ascending' : 'descending') : 'none';
-    return `<th scope="col" aria-sort="${sort}"${c.key === 'miles' ? ' class="num"' : ''}><button type="button" data-sort="${c.key}">${c.label}${on ? (listSort.dir > 0 ? ' ↑' : ' ↓') : ''}</button></th>`;
+    return `<th scope="col" aria-sort="${sort}"${c.key === 'miles' ? ' class="num"' : ''}><button type="button" data-sort="${c.key}">${c.label}${on ? ICON.chevron : ''}</button></th>`;
   }).join('');
   listEl.innerHTML =
     `<table class="fl"><caption>${flights.length} flight${flights.length !== 1 ? 's' : ''}` +
