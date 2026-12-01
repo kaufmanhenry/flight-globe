@@ -250,7 +250,7 @@ html, body {
   font: inherit;
   cursor: pointer;
   user-select: none;
-  transition: background 0.12s, opacity 0.12s;
+  transition: background 0.15s, opacity 0.15s;
 }
 .airline:hover { background: var(--chip-hover); }
 
