@@ -379,6 +379,13 @@ html, body {
 .hud-btn > .ic-chevron { margin-right: -2px; opacity: 0.8; }
 .hud-btn.icon { width: 32px; padding: 0; justify-content: center; }
 .hud-btn.icon svg { display: block; }
+/* Touch screens: lift controls to a ~44px tap target (desktop keeps its density). */
+@media (pointer: coarse) {
+  .hud-btn { min-height: 44px; padding-inline: 16px; }
+  .hud-btn.icon { width: 44px; }
+  .seg-btn { min-height: 40px; }
+  #filters-toggle { min-height: 44px; }
+}
 .hud-btn.on { background: var(--chip-on); border-color: rgba(255, 255, 255, 0.4); }
 
 /* Side panels (Insights, Flights): below the HUD, scrolling inside rather
