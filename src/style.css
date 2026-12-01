@@ -7,6 +7,7 @@
   --muted: #8b93a7;
   --line: rgba(255, 255, 255, 0.08);
   --chip: rgba(255, 255, 255, 0.06);
+  --chip-hover: rgba(255, 255, 255, 0.1); /* between resting --chip and selected --chip-on */
   --chip-on: rgba(255, 255, 255, 0.16);
   /* Surfaces: one for every panel, one for cards floating over the globe, and
      an opaque match for --surface (over --bg) where content scrolls beneath. */
@@ -251,7 +252,7 @@ html, body {
   user-select: none;
   transition: background 0.12s, opacity 0.12s;
 }
-.airline:hover { background: rgba(255, 255, 255, 0.06); }
+.airline:hover { background: var(--chip-hover); }
 
 .airline.off { opacity: 0.3; }
 .airline .logo-chip {
@@ -324,7 +325,7 @@ html, body {
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
-.seg-btn:hover { color: var(--fg); }
+.seg-btn:hover { background: var(--chip-hover); color: var(--fg); }
 .seg-btn.on { background: var(--chip-on); color: var(--fg); }
 
 .hud-btns { display: flex; gap: 8px; margin-top: 12px; }
@@ -370,7 +371,7 @@ html, body {
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s;
 }
-.hud-btn:hover { border-color: rgba(255, 255, 255, 0.3); }
+.hud-btn:hover { background: var(--chip-hover); border-color: rgba(255, 255, 255, 0.3); }
 /* Icons (ICON in main.js): one 12×12 set in currentColor. Disclosure chevrons
    point down, and turn up while their panel is open. */
 .ic { display: block; flex: none; width: 12px; height: 12px; }
@@ -476,7 +477,7 @@ html, body {
 .fl .fl-air { max-width: 72px; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
 .fl tr[data-from] { cursor: pointer; }
 .fl tr[data-from]:hover td,
-.fl tr[data-from]:focus-visible td { background: rgba(255, 255, 255, 0.05); }
+.fl tr[data-from]:focus-visible td { background: var(--chip); }
 .fl tr[data-from]:focus-visible { outline: none; }
 .fl .fl-up td:nth-child(2) { color: #d3f4ff; } /* the ramp's brightest step, as on the globe */
 .fl .fl-group th {
