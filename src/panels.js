@@ -32,7 +32,7 @@ export function setupPanels() {
   });
   document.addEventListener('pointerdown', (e) => {
     if (!ui.openPanel) return;
-    if (e.target.closest('#insights, #list, #insights-toggle, #list-toggle')) return;
+    if (PANELS.some((p) => p.el.contains(e.target) || p.btn.contains(e.target))) return;
     togglePanel(ui.openPanel);
   });
 }
