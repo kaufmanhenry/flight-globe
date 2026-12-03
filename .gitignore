@@ -3,3 +3,7 @@ dist/
 *.log
 .DS_Store
 .gstack/
+.claude/
+.wrangler/
+.env*
+.dev.vars

@@ -83,3 +83,6 @@ at flights.kaufman.io:
 ```bash
 npm run deploy     # vite build, then npx wrangler pages deploy dist
 ```
+
+If your Wrangler login can see more than one Cloudflare account, set
+`CLOUDFLARE_ACCOUNT_ID` in your shell first (`npx wrangler whoami` lists them).
